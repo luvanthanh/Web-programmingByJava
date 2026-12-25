@@ -1,0 +1,957 @@
+/* =========================================================
+   SMARTSALES ADMIN LAYOUT
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+.admin-layout {
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+
+    background: #f5f8fc;
+
+    color: #172033;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.admin-sidebar {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 255px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border-right: 1px solid #e6ebf2;
+
+    z-index: 100;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.admin-logo {
+    position: relative;
+
+    width: 100%;
+
+    min-height: 118px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 11px;
+
+    padding: 14px 18px;
+
+    border-bottom: 1px solid #edf1f6;
+
+    background:
+            linear-gradient(
+                    180deg,
+                    #ffffff 0%,
+                    #fbfdff 100%
+            );
+}
+
+
+/* Vùng chứa logo */
+
+.admin-logo-image-wrap {
+    width: 68px;
+    height: 68px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border-radius: 13px;
+
+    background: #f4f8ff;
+}
+
+
+/* Ảnh logo */
+
+.admin-logo-image {
+    display: block;
+
+    width: 180px;
+    height: 70px;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   LOGO TEXT
+========================================================= */
+
+.admin-logo-text {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.admin-logo-text strong {
+    font-size: 16px;
+
+    font-weight: 850;
+
+    line-height: 1;
+
+    letter-spacing: 0.4px;
+
+    color: #102b55;
+
+    white-space: nowrap;
+}
+
+.admin-logo-text strong span {
+    color: var(--primary);
+}
+
+.admin-logo-text small {
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+
+    color: #98a5b7;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   MOBILE CLOSE
+========================================================= */
+
+.admin-sidebar-close {
+    display: none;
+
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    width: 34px;
+    height: 34px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #f1f5fa;
+
+    color: #536174;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   MENU
+========================================================= */
+
+.admin-menu {
+    flex: 1;
+
+    padding: 20px 14px 14px;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   MENU HEADING
+========================================================= */
+
+.admin-menu-heading {
+    padding: 0 13px 10px;
+
+    color: #9aa6b7;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.9px;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   MENU LIST
+========================================================= */
+
+.admin-menu-list {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+
+/* =========================================================
+   MENU ITEM
+========================================================= */
+
+.admin-menu-item {
+    position: relative;
+
+    width: 100%;
+
+    min-height: 47px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 13px 0 16px;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    color: #667386;
+
+    font-size: 13.5px;
+
+    font-weight: 600;
+
+    transition:
+            background 0.18s ease,
+            color 0.18s ease,
+            transform 0.18s ease;
+}
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.admin-menu-item:hover {
+
+    background: #f1f6ff;
+
+    color: var(--primary);
+
+}
+
+
+/* =========================================================
+   ACTIVE
+========================================================= */
+
+.admin-menu-item.active {
+
+    background:
+            linear-gradient(
+                    90deg,
+                    #eaf2ff 0%,
+                    #f3f7ff 100%
+            );
+
+    color: var(--primary-dark);
+
+    font-weight: 700;
+}
+
+
+/* Thanh xanh bên trái */
+
+.admin-menu-item.active::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+
+    top: 8px;
+    bottom: 8px;
+
+    width: 3px;
+
+    border-radius: 0 4px 4px 0;
+
+    background: var(--primary);
+
+}
+
+
+/* =========================================================
+   MENU LABEL
+========================================================= */
+
+.admin-menu-label {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.admin-menu-arrow {
+
+    flex-shrink: 0;
+
+    color: #aeb8c6;
+
+    transition:
+            transform 0.18s ease,
+            color 0.18s ease;
+
+}
+
+
+.admin-menu-item:hover .admin-menu-arrow {
+
+    color: var(--primary);
+
+    transform: translateX(2px);
+
+}
+
+
+.admin-menu-item.active .admin-menu-arrow {
+
+    color: var(--primary);
+
+}
+
+
+/* =========================================================
+   SIDEBAR BOTTOM
+========================================================= */
+
+.admin-sidebar-bottom {
+
+    width: 100%;
+
+    padding: 12px 14px 16px;
+
+    border-top: 1px solid #edf1f6;
+
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+.admin-logout {
+
+    width: 100%;
+
+    height: 43px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 9px;
+
+    border: 1px solid #e7ebf1;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #69768a;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+            background 0.18s ease,
+            color 0.18s ease,
+            border-color 0.18s ease;
+}
+
+
+.admin-logout:hover {
+
+    background: #fff4f4;
+
+    color: #dc3d3d;
+
+    border-color: #f3d4d4;
+
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.admin-main {
+
+    width: calc(100% - 255px);
+
+    min-height: 100vh;
+
+    margin-left: 255px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.admin-header {
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 50;
+
+    width: 100%;
+
+    height: 76px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 30px;
+
+    background: rgba(255, 255, 255, 0.96);
+
+    border-bottom: 1px solid #e7ecf3;
+
+    backdrop-filter: blur(10px);
+}
+
+
+/* =========================================================
+   HEADER LEFT
+========================================================= */
+
+.admin-header-left {
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 5px;
+}
+
+
+/* =========================================================
+   BREADCRUMB
+========================================================= */
+
+.admin-breadcrumb {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 10px;
+
+    line-height: 1;
+
+    color: #9aa5b5;
+
+}
+
+
+.admin-breadcrumb span {
+
+    font-weight: 800;
+
+    letter-spacing: 0.5px;
+
+    color: #6e7b8f;
+
+}
+
+
+.admin-breadcrumb strong {
+
+    font-weight: 600;
+
+    color: #8e9aac;
+
+}
+
+
+/* =========================================================
+   PAGE TITLE
+========================================================= */
+
+.admin-header-page-title h1 {
+
+    margin: 0;
+
+    font-size: 20px;
+
+    line-height: 1.1;
+
+    font-weight: 750;
+
+    color: #172033;
+
+}
+
+
+/* =========================================================
+   ADMIN USER
+========================================================= */
+
+.admin-header-user {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 5px 8px 5px 5px;
+
+    border-radius: 11px;
+
+    background: #f7f9fc;
+
+    border: 1px solid #edf0f5;
+}
+
+
+/* =========================================================
+   AVATAR
+========================================================= */
+
+.admin-header-avatar {
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background:
+            linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--primary)
+            );
+
+    color: #ffffff;
+
+    font-size: 15px;
+
+    font-weight: 750;
+
+    box-shadow:
+            0 4px 10px rgba(var(--primary-rgb), 0.18);
+}
+
+
+/* =========================================================
+   USER INFO
+========================================================= */
+
+.admin-header-user-info {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 75px;
+}
+
+
+.admin-header-user-info strong {
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    color: #253047;
+
+    white-space: nowrap;
+
+    max-width: 150px;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+}
+
+
+.admin-header-user-info span {
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+
+    color: var(--primary);
+
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.admin-content {
+
+    width: 100%;
+
+    min-height: calc(100vh - 76px);
+
+    padding: 26px 30px 35px;
+
+}
+
+
+/* =========================================================
+   MOBILE MENU
+========================================================= */
+
+.admin-mobile-menu {
+
+    display: none;
+
+    width: 40px;
+    height: 40px;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 14px;
+
+    border: 1px solid #e1e7ef;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #3f4c61;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   SIDEBAR OVERLAY
+========================================================= */
+
+.admin-sidebar-overlay {
+
+    display: none;
+
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.admin-menu::-webkit-scrollbar {
+
+    width: 4px;
+
+}
+
+
+.admin-menu::-webkit-scrollbar-track {
+
+    background: transparent;
+
+}
+
+
+.admin-menu::-webkit-scrollbar-thumb {
+
+    background: #dce3ed;
+
+    border-radius: 10px;
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .admin-sidebar {
+
+        width: 235px;
+
+    }
+
+    .admin-main {
+
+        width: calc(100% - 235px);
+
+        margin-left: 235px;
+
+    }
+
+    .admin-header {
+
+        padding: 0 22px;
+
+    }
+
+    .admin-content {
+
+        padding: 22px;
+
+    }
+
+}
+
+
+/* =========================================================
+   TABLET / MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .admin-sidebar {
+
+        width: 275px;
+
+        transform: translateX(-100%);
+
+        box-shadow:
+                8px 0 30px rgba(20, 35, 60, 0.14);
+
+        transition:
+                transform 0.25s ease;
+
+    }
+
+
+    .admin-sidebar-open {
+
+        transform: translateX(0);
+
+    }
+
+
+    .admin-main {
+
+        width: 100%;
+
+        margin-left: 0;
+
+    }
+
+
+    .admin-sidebar-overlay {
+
+        display: block;
+
+        position: fixed;
+
+        inset: 0;
+
+        z-index: 90;
+
+        background: rgba(15, 28, 50, 0.35);
+
+    }
+
+
+    .admin-sidebar-close {
+
+        display: flex;
+
+    }
+
+
+    .admin-mobile-menu {
+
+        display: flex;
+
+    }
+
+
+    .admin-header {
+
+        height: 68px;
+
+        padding: 0 18px;
+
+        justify-content: flex-start;
+
+    }
+
+
+    .admin-header-left {
+
+        flex: 1;
+
+    }
+
+
+    .admin-header-page-title h1 {
+
+        font-size: 17px;
+
+    }
+
+
+    .admin-header-user {
+
+        padding: 3px;
+
+        background: transparent;
+
+        border: none;
+
+    }
+
+
+    .admin-header-user-info {
+
+        display: none;
+
+    }
+
+
+    .admin-header-avatar {
+
+        width: 37px;
+
+        height: 37px;
+
+    }
+
+
+    .admin-content {
+
+        min-height: calc(100vh - 68px);
+
+        padding: 18px 16px 28px;
+
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .admin-header {
+
+        padding: 0 13px;
+
+    }
+
+
+    .admin-mobile-menu {
+
+        width: 37px;
+
+        height: 37px;
+
+        margin-right: 10px;
+
+    }
+
+
+    .admin-breadcrumb {
+
+        display: none;
+
+    }
+
+
+    .admin-header-page-title h1 {
+
+        font-size: 16px;
+
+    }
+
+
+    .admin-content {
+
+        padding: 15px 12px 25px;
+
+    }
+
+}

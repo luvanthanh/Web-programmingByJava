@@ -1,0 +1,52 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: smart-sales-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smart_sales
+      MYSQL_USER: smart_sales
+      MYSQL_PASSWORD: smart_sales
+      MYSQL_ROOT_PASSWORD: smart_sales
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backups/smart_sales_truoc_khi_xoa_sp_20261017.sql:/docker-entrypoint-initdb.d/01-smart-sales.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psmart_sales"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./smart-sales
+      dockerfile: Dockerfile
+    container_name: smart-sales-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/smart_sales?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: smart_sales
+      SPRING_DATASOURCE_PASSWORD: smart_sales
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./smart-sales-frontend
+      dockerfile: Dockerfile
+    container_name: smart-sales-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  mysql_data:
+  backend_uploads:
