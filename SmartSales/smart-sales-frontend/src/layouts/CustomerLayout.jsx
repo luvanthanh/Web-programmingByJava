@@ -531,7 +531,7 @@ function CustomerLayout() {
 
                 <div className="footer-bottom">
 
-                    © 2026 Smart Sales. All rights reserved.
+                    © 2026 Văn Thành. All rights reserved.
 
                 </div>
 

@@ -139,7 +139,7 @@ Cart (chọn SP) ──► Checkout
 ```json
 {
   "items": [{ "productId": 5, "quantity": 2 }],
-  "shippingName": "Nguyễn Văn A",
+  "shippingName": "Văn Thành",
   "shippingPhone": "0912345678",
   "shippingAddress": "12 Lê Lợi, Phường Bến Nghé, Thành phố Hồ Chí Minh",
   "shippingNote": "Giao giờ hành chính",
