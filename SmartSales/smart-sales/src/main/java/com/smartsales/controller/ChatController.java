@@ -24,11 +24,6 @@ public class ChatController {
         this.chatService = chatService;
     }
 
-    // =========================================================
-    // CUSTOMER
-    // TẠO / MỞ CUỘC TRÒ CHUYỆN
-    // =========================================================
-
     @PostMapping("/conversations")
     public ResponseEntity<?> createConversation(
             Authentication authentication,
@@ -62,12 +57,6 @@ public class ChatController {
         }
     }
 
-
-    // =========================================================
-    // CUSTOMER
-    // LẤY CUỘC CHAT HIỆN TẠI
-    // =========================================================
-
     @GetMapping("/conversations/current")
     public ResponseEntity<?> getCurrentConversation(
             Authentication authentication
@@ -97,12 +86,6 @@ public class ChatController {
                     );
         }
     }
-
-
-    // =========================================================
-    // CUSTOMER
-    // LẤY LỊCH SỬ CUỘC TRÒ CHUYỆN
-    // =========================================================
 
     @GetMapping("/conversations/my")
     public ResponseEntity<?> getCustomerConversations(
@@ -134,18 +117,6 @@ public class ChatController {
         }
     }
 
-
-    // =========================================================
-    // EMPLOYEE
-    // LẤY INBOX CSKH
-    //
-    // Bao gồm:
-    //
-    // WAITING
-    // ASSIGNED
-    // ACTIVE
-    // =========================================================
-
     @GetMapping("/staff/inbox")
     public ResponseEntity<?> getStaffInbox(
             Authentication authentication
@@ -175,12 +146,6 @@ public class ChatController {
                     );
         }
     }
-
-
-    // =========================================================
-    // EMPLOYEE
-    // LẤY CHI TIẾT CUỘC CHAT
-    // =========================================================
 
     @GetMapping("/staff/conversations/{conversationId}")
     public ResponseEntity<?> getStaffConversation(
@@ -213,12 +178,6 @@ public class ChatController {
                     );
         }
     }
-
-
-    // =========================================================
-    // EMPLOYEE
-    // TIẾP NHẬN CUỘC CHAT
-    // =========================================================
 
     @PostMapping(
             "/staff/conversations/{conversationId}/accept"
@@ -254,12 +213,6 @@ public class ChatController {
         }
     }
 
-
-    // =========================================================
-    // CUSTOMER / EMPLOYEE
-    // LẤY TIN NHẮN
-    // =========================================================
-
     @GetMapping(
             "/conversations/{conversationId}/messages"
     )
@@ -293,12 +246,6 @@ public class ChatController {
                     );
         }
     }
-
-
-    // =========================================================
-    // CUSTOMER / EMPLOYEE
-    // GỬI TIN NHẮN
-    // =========================================================
 
     @PostMapping(
             "/conversations/{conversationId}/messages"
@@ -336,12 +283,6 @@ public class ChatController {
         }
     }
 
-
-    // =========================================================
-    // CUSTOMER / EMPLOYEE
-    // ĐÓNG CUỘC TRÒ CHUYỆN
-    // =========================================================
-
     @PostMapping(
             "/conversations/{conversationId}/close"
     )
@@ -375,15 +316,6 @@ public class ChatController {
                     );
         }
     }
-
-
-    // =========================================================
-    // EMPLOYEE
-    // HEARTBEAT ONLINE
-    //
-    // StaffLayout sẽ gọi API này khoảng 10 giây/lần.
-    // Backend coi nhân viên online trong vòng 30 giây.
-    // =========================================================
 
     @PostMapping("/staff/presence")
     public ResponseEntity<?> updateStaffPresence(
@@ -419,10 +351,6 @@ public class ChatController {
         }
     }
 
-
-    // =========================================================
-    // LẤY USER ID TỪ JWT / AUTHENTICATION
-    // =========================================================
     private Long getUserId(
             Authentication authentication
     ) {
@@ -435,13 +363,6 @@ public class ChatController {
 
         Object principal =
                 authentication.getPrincipal();
-
-        // =========================================================
-        // PROJECT SMARTSALES:
-        //
-        // JwtAuthenticationFilter đang đặt User entity
-        // trực tiếp vào Authentication principal.
-        // =========================================================
 
         if (principal instanceof User) {
 

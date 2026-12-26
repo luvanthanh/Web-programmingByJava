@@ -16,25 +16,21 @@ public class RoleController {
         this.roleService = roleService;
     }
 
-    // CREATE
     @PostMapping
     public Role createRole(@RequestBody Role role) {
         return roleService.createRole(role);
     }
 
-    // READ ALL
     @GetMapping
     public List<Role> getAllRoles() {
         return roleService.getAllRoles();
     }
 
-    // READ BY ID
     @GetMapping("/{id}")
     public Role getRoleById(@PathVariable Long id) {
         return roleService.getRoleById(id);
     }
 
-    // UPDATE
     @PutMapping("/{id}")
     public Role updateRole(
             @PathVariable Long id,
@@ -43,7 +39,6 @@ public class RoleController {
         return roleService.updateRole(id, role);
     }
 
-    // DELETE
     @DeleteMapping("/{id}")
     public String deleteRole(@PathVariable Long id) {
 

@@ -24,10 +24,8 @@ public class CustomerProfileResponse {
 
     private LocalDateTime createdAt;
 
-
     public CustomerProfileResponse() {
     }
-
 
     public CustomerProfileResponse(
             Long userId,
@@ -54,7 +52,6 @@ public class CustomerProfileResponse {
         this.createdAt = createdAt;
     }
 
-
     public Long getUserId() {
         return userId;
     }
@@ -62,7 +59,6 @@ public class CustomerProfileResponse {
     public void setUserId(Long userId) {
         this.userId = userId;
     }
-
 
     public Long getCustomerId() {
         return customerId;
@@ -72,7 +68,6 @@ public class CustomerProfileResponse {
         this.customerId = customerId;
     }
 
-
     public String getUsername() {
         return username;
     }
@@ -80,7 +75,6 @@ public class CustomerProfileResponse {
     public void setUsername(String username) {
         this.username = username;
     }
-
 
     public String getEmail() {
         return email;
@@ -90,7 +84,6 @@ public class CustomerProfileResponse {
         this.email = email;
     }
 
-
     public String getFullName() {
         return fullName;
     }
@@ -98,7 +91,6 @@ public class CustomerProfileResponse {
     public void setFullName(String fullName) {
         this.fullName = fullName;
     }
-
 
     public String getPhone() {
         return phone;
@@ -108,7 +100,6 @@ public class CustomerProfileResponse {
         this.phone = phone;
     }
 
-
     public String getAddress() {
         return address;
     }
@@ -116,7 +107,6 @@ public class CustomerProfileResponse {
     public void setAddress(String address) {
         this.address = address;
     }
-
 
     public String getRole() {
         return role;
@@ -126,7 +116,6 @@ public class CustomerProfileResponse {
         this.role = role;
     }
 
-
     public String getStatus() {
         return status;
     }
@@ -134,7 +123,6 @@ public class CustomerProfileResponse {
     public void setStatus(String status) {
         this.status = status;
     }
-
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

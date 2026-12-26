@@ -18,19 +18,7 @@ import java.util.List;
 @RequestMapping("/api/upload")
 public class FileUploadController {
 
-    // =====================================================
-    // Thư mục lưu ảnh
-    // uploads sẽ nằm ở thư mục gốc của Backend
-    // =====================================================
     private final Path uploadDirectory = Paths.get("uploads");
-// =========================================================
-// UPLOAD NHIỀU ẢNH SẢN PHẨM
-//
-// ADMIN / EMPLOYEE
-//
-// Frontend gửi:
-// files = nhiều file ảnh
-// =========================================================
 
     @PostMapping("/product-images")
     public ResponseEntity<?> uploadProductImages(
@@ -38,10 +26,6 @@ public class FileUploadController {
             List<MultipartFile> files) {
 
         try {
-
-            // =====================================================
-            // Kiểm tra có ảnh hay không
-            // =====================================================
 
             if (files == null || files.isEmpty()) {
 
@@ -53,40 +37,16 @@ public class FileUploadController {
                         ));
             }
 
-
-            // =====================================================
-            // Danh sách đường dẫn ảnh
-            // =====================================================
-
             List<String> imageUrls = new ArrayList<>();
-
-
-            // =====================================================
-            // Tạo thư mục uploads
-            // =====================================================
 
             Files.createDirectories(uploadDirectory);
 
-
-            // =====================================================
-            // XỬ LÝ TỪNG ẢNH
-            // =====================================================
-
             for (MultipartFile file : files) {
-
-                // -------------------------------------------------
-                // File rỗng
-                // -------------------------------------------------
 
                 if (file == null || file.isEmpty()) {
 
                     continue;
                 }
-
-
-                // -------------------------------------------------
-                // Kiểm tra loại file
-                // -------------------------------------------------
 
                 String contentType =
                         file.getContentType();
@@ -104,11 +64,6 @@ public class FileUploadController {
                             ));
                 }
 
-
-                // -------------------------------------------------
-                // Giới hạn mỗi ảnh 5MB
-                // -------------------------------------------------
-
                 if (
                         file.getSize()
                                 > 5 * 1024 * 1024
@@ -122,16 +77,10 @@ public class FileUploadController {
                             ));
                 }
 
-
-                // -------------------------------------------------
-                // Lấy phần mở rộng
-                // -------------------------------------------------
-
                 String originalFilename =
                         file.getOriginalFilename();
 
                 String extension = "";
-
 
                 if (
                         originalFilename != null &&
@@ -144,25 +93,14 @@ public class FileUploadController {
                             );
                 }
 
-
-                // -------------------------------------------------
-                // Tạo tên file mới
-                // -------------------------------------------------
-
                 String newFileName =
                         UUID.randomUUID()
                                 + extension;
-
 
                 Path targetLocation =
                         uploadDirectory.resolve(
                                 newFileName
                         );
-
-
-                // -------------------------------------------------
-                // Lưu ảnh
-                // -------------------------------------------------
 
                 Files.copy(
                         file.getInputStream(),
@@ -170,20 +108,10 @@ public class FileUploadController {
                         StandardCopyOption.REPLACE_EXISTING
                 );
 
-
-                // -------------------------------------------------
-                // URL ảnh
-                // -------------------------------------------------
-
                 imageUrls.add(
                         "/uploads/" + newFileName
                 );
             }
-
-
-            // =====================================================
-            // Trả về danh sách ảnh
-            // =====================================================
 
             return ResponseEntity.ok(
                     Map.of(
@@ -191,7 +119,6 @@ public class FileUploadController {
                             imageUrls
                     )
             );
-
 
         } catch (IOException e) {
 
@@ -205,19 +132,13 @@ public class FileUploadController {
                     ));
         }
     }
-    // =====================================================
-    // API upload ảnh sản phẩm
-    // POST: /api/upload/product-image
-    // =====================================================
+
     @PostMapping("/product-image")
     public ResponseEntity<?> uploadProductImage(
             @RequestParam("file") MultipartFile file) {
 
         try {
 
-            // -------------------------------------------------
-            // Kiểm tra file rỗng
-            // -------------------------------------------------
             if (file == null || file.isEmpty()) {
                 return ResponseEntity
                         .badRequest()
@@ -227,9 +148,6 @@ public class FileUploadController {
                         ));
             }
 
-            // -------------------------------------------------
-            // Kiểm tra loại file
-            // -------------------------------------------------
             String contentType = file.getContentType();
 
             if (contentType == null ||
@@ -243,9 +161,6 @@ public class FileUploadController {
                         ));
             }
 
-            // -------------------------------------------------
-            // Giới hạn dung lượng 5MB
-            // -------------------------------------------------
             if (file.getSize() > 5 * 1024 * 1024) {
 
                 return ResponseEntity
@@ -256,15 +171,8 @@ public class FileUploadController {
                         ));
             }
 
-            // -------------------------------------------------
-            // Tạo thư mục uploads nếu chưa tồn tại
-            // -------------------------------------------------
             Files.createDirectories(uploadDirectory);
 
-            // -------------------------------------------------
-            // Lấy phần mở rộng của file
-            // Ví dụ: .jpg, .png, .webp
-            // -------------------------------------------------
             String originalFilename =
                     file.getOriginalFilename();
 
@@ -278,27 +186,18 @@ public class FileUploadController {
                 );
             }
 
-            // -------------------------------------------------
-            // Tạo tên file mới để tránh trùng
-            // -------------------------------------------------
             String newFileName =
                     UUID.randomUUID() + extension;
 
             Path targetLocation =
                     uploadDirectory.resolve(newFileName);
 
-            // -------------------------------------------------
-            // Lưu file
-            // -------------------------------------------------
             Files.copy(
                     file.getInputStream(),
                     targetLocation,
                     StandardCopyOption.REPLACE_EXISTING
             );
 
-            // -------------------------------------------------
-            // Đường dẫn sẽ lưu vào database
-            // -------------------------------------------------
             String imageUrl =
                     "/uploads/" + newFileName;
 

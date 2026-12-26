@@ -17,18 +17,9 @@ public class CorsConfig {
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        // =====================================================
-        // FRONTEND REACT
-        // =====================================================
-
         configuration.setAllowedOrigins(
                 List.of("http://localhost:5173")
         );
-
-
-        // =====================================================
-        // HTTP METHODS
-        // =====================================================
 
         configuration.setAllowedMethods(
                 List.of(
@@ -41,26 +32,11 @@ public class CorsConfig {
                 )
         );
 
-
-        // =====================================================
-        // REQUEST HEADERS
-        // =====================================================
-
         configuration.setAllowedHeaders(
                 List.of("*")
         );
 
-
-        // =====================================================
-        // CREDENTIALS
-        // =====================================================
-
         configuration.setAllowCredentials(true);
-
-
-        // =====================================================
-        // REGISTER CORS
-        // =====================================================
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();

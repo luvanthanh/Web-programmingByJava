@@ -18,7 +18,6 @@ public class OrderDetailController {
         this.orderDetailService = orderDetailService;
     }
 
-    // CREATE
     @PostMapping
     public OrderDetail createOrderDetail(
             @RequestBody OrderDetail orderDetail) {
@@ -26,14 +25,12 @@ public class OrderDetailController {
         return orderDetailService.createOrderDetail(orderDetail);
     }
 
-    // READ ALL
     @GetMapping
     public List<OrderDetail> getAllOrderDetails() {
 
         return orderDetailService.getAllOrderDetails();
     }
 
-    // READ BY ID
     @GetMapping("/{id}")
     public OrderDetail getOrderDetailById(
             @PathVariable Long id) {
@@ -41,7 +38,6 @@ public class OrderDetailController {
         return orderDetailService.getOrderDetailById(id);
     }
 
-    // READ BY ORDER ID
     @GetMapping("/order/{orderId}")
     public List<OrderDetail> getOrderDetailsByOrderId(
             @PathVariable Long orderId) {
@@ -50,7 +46,6 @@ public class OrderDetailController {
                 .getOrderDetailsByOrderId(orderId);
     }
 
-    // UPDATE
     @PutMapping("/{id}")
     public OrderDetail updateOrderDetail(
             @PathVariable Long id,
@@ -60,7 +55,6 @@ public class OrderDetailController {
                 .updateOrderDetail(id, orderDetail);
     }
 
-    // DELETE
     @DeleteMapping("/{id}")
     public String deleteOrderDetail(
             @PathVariable Long id) {

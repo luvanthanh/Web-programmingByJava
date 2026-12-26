@@ -21,20 +21,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             Category.Status categoryStatus
     );
 
-    /**
-     * Tìm sản phẩm đang hoạt động theo tên,
-     * chỉ lấy sản phẩm thuộc danh mục đang hoạt động.
-     */
     List<Product> findTop10ByStatusAndCategory_StatusAndNameContainingIgnoreCase(
             Product.Status status,
             Category.Status categoryStatus,
             String name
     );
 
-    /**
-     * Tìm sản phẩm đang hoạt động theo mô tả,
-     * chỉ lấy sản phẩm thuộc danh mục đang hoạt động.
-     */
     List<Product> findTop10ByStatusAndCategory_StatusAndDescriptionContainingIgnoreCase(
             Product.Status status,
             Category.Status categoryStatus,

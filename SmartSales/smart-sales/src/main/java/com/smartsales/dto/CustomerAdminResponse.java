@@ -25,10 +25,8 @@ public class CustomerAdminResponse {
 
     private List<CustomerOrderSummaryResponse> orders;
 
-
     public CustomerAdminResponse() {
     }
-
 
     public CustomerAdminResponse(
             Long id,
@@ -61,12 +59,10 @@ public class CustomerAdminResponse {
         this.createdAt = createdAt;
     }
 
-
     public Long getId() {
 
         return id;
     }
-
 
     public void setId(
             Long id
@@ -75,12 +71,10 @@ public class CustomerAdminResponse {
         this.id = id;
     }
 
-
     public Long getUserId() {
 
         return userId;
     }
-
 
     public void setUserId(
             Long userId
@@ -89,12 +83,10 @@ public class CustomerAdminResponse {
         this.userId = userId;
     }
 
-
     public String getUsername() {
 
         return username;
     }
-
 
     public void setUsername(
             String username
@@ -103,12 +95,10 @@ public class CustomerAdminResponse {
         this.username = username;
     }
 
-
     public String getEmail() {
 
         return email;
     }
-
 
     public void setEmail(
             String email
@@ -117,12 +107,10 @@ public class CustomerAdminResponse {
         this.email = email;
     }
 
-
     public String getFullName() {
 
         return fullName;
     }
-
 
     public void setFullName(
             String fullName
@@ -131,12 +119,10 @@ public class CustomerAdminResponse {
         this.fullName = fullName;
     }
 
-
     public String getPhone() {
 
         return phone;
     }
-
 
     public void setPhone(
             String phone
@@ -145,12 +131,10 @@ public class CustomerAdminResponse {
         this.phone = phone;
     }
 
-
     public String getRole() {
 
         return role;
     }
-
 
     public void setRole(
             String role
@@ -159,12 +143,10 @@ public class CustomerAdminResponse {
         this.role = role;
     }
 
-
     public String getStatus() {
 
         return status;
     }
-
 
     public void setStatus(
             String status
@@ -173,12 +155,10 @@ public class CustomerAdminResponse {
         this.status = status;
     }
 
-
     public LocalDateTime getCreatedAt() {
 
         return createdAt;
     }
-
 
     public void setCreatedAt(
             LocalDateTime createdAt
@@ -187,12 +167,10 @@ public class CustomerAdminResponse {
         this.createdAt = createdAt;
     }
 
-
     public List<CustomerOrderSummaryResponse> getOrders() {
 
         return orders;
     }
-
 
     public void setOrders(
             List<CustomerOrderSummaryResponse> orders

@@ -3,7 +3,6 @@ package com.smartsales.service;
 import com.smartsales.entity.Role;
 import com.smartsales.repository.RoleRepository;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service
@@ -15,17 +14,14 @@ public class RoleService {
         this.roleRepository = roleRepository;
     }
 
-    // CREATE
     public Role createRole(Role role) {
         return roleRepository.save(role);
     }
 
-    // READ ALL
     public List<Role> getAllRoles() {
         return roleRepository.findAll();
     }
 
-    // READ BY ID
     public Role getRoleById(Long id) {
         return roleRepository.findById(id)
                 .orElseThrow(() ->
@@ -35,7 +31,6 @@ public class RoleService {
                 );
     }
 
-    // UPDATE
     public Role updateRole(Long id, Role role) {
 
         Role existingRole = roleRepository.findById(id)
@@ -51,7 +46,6 @@ public class RoleService {
         return roleRepository.save(existingRole);
     }
 
-    // DELETE
     public void deleteRole(Long id) {
 
         if (!roleRepository.existsById(id)) {

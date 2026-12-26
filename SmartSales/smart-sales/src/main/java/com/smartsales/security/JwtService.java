@@ -18,49 +18,25 @@ public class JwtService {
     public JwtService(
             @Value("${jwt.secret}") String secret) {
 
-        // =========================================================
-        // Tạo SecretKey dùng để ký và kiểm tra JWT
-        // =========================================================
-
         this.secretKey = Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
         );
     }
 
-    // =============================================================
-    // TẠO JWT
-    // =============================================================
-
     public String generateToken(User user) {
 
         Date now = new Date();
 
-        // JWT có thời hạn 24 giờ
         Date expiration = new Date(
                 now.getTime() + 24 * 60 * 60 * 1000
         );
 
         return Jwts.builder()
 
-                // =================================================
-                // QUAN TRỌNG:
-                // JWT sử dụng EMAIL làm subject.
-                //
-                // Trước đây:
-                // .subject(user.getUsername())
-                //
-                // Bây giờ:
-                // .subject(user.getEmail())
-                //
-                // Vì hệ thống đăng nhập bằng email.
-                // =================================================
-
                 .subject(user.getEmail())
 
-                // Lưu ID user trong JWT
                 .claim("userId", user.getId())
 
-                // Lưu role trong JWT
                 .claim(
                         "role",
                         user.getRole() != null
@@ -71,22 +47,12 @@ public class JwtService {
                 .issuedAt(now)
                 .expiration(expiration)
 
-                // Ký JWT bằng secret key
                 .signWith(secretKey)
 
                 .compact();
     }
 
-    // =============================================================
-    // LẤY EMAIL TỪ JWT
-    // =============================================================
-
     public String extractUsername(String token) {
-
-        // Tên method vẫn giữ là extractUsername()
-        // để không phải sửa các file khác.
-        //
-        // Nhưng giá trị trả về thực tế bây giờ là EMAIL.
 
         return Jwts.parser()
                 .verifyWith(secretKey)
@@ -95,10 +61,6 @@ public class JwtService {
                 .getPayload()
                 .getSubject();
     }
-
-    // =============================================================
-    // KIỂM TRA JWT
-    // =============================================================
 
     public boolean isTokenValid(String token) {
 
@@ -113,7 +75,6 @@ public class JwtService {
 
         } catch (Exception e) {
 
-            // Token không hợp lệ / hết hạn
             return false;
         }
     }

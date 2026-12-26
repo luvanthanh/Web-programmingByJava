@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -31,11 +30,9 @@ public class OllamaService {
     @Value("${ollama.model:qwen2.5:3b}")
     private String model;
 
-    // Giữ model trong bộ nhớ, tránh nạp lại (mất vài giây) mỗi lần hỏi.
     @Value("${ollama.keep-alive:60m}")
     private String keepAlive;
 
-    // Giới hạn số token trả lời để AI không viết quá dài.
     @Value("${ollama.max-tokens:500}")
     private int maxTokens;
 
@@ -50,10 +47,6 @@ public class OllamaService {
                 .build();
     }
 
-    /**
-     * Nạp sẵn model vào bộ nhớ khi backend khởi động, để câu hỏi
-     * đầu tiên của khách không phải chờ nạp model.
-     */
     @EventListener(ApplicationReadyEvent.class)
     public void warmUp() {
         CompletableFuture.runAsync(() -> {
@@ -81,30 +74,14 @@ public class OllamaService {
         });
     }
 
-    /**
-     * Gửi câu hỏi đến Ollama mà không có dữ liệu sản phẩm riêng.
-     */
     public String chat(String question) {
         return chat(question, "");
     }
 
-    /**
-     * Gửi câu hỏi kèm dữ liệu sản phẩm lấy từ hệ thống.
-     *
-     * @param question      Câu hỏi của khách hàng.
-     * @param productContext Dữ liệu sản phẩm do backend lấy từ MySQL.
-     * @return Nội dung phản hồi của AI.
-     */
     public String chat(String question, String productContext) {
         return chatInternal(question, productContext, null);
     }
 
-    /**
-     * Giống chat(), nhưng gửi từng đoạn chữ cho onToken ngay khi
-     * AI vừa sinh ra (hiển thị chữ hiện dần như ChatGPT).
-     *
-     * @return Toàn bộ nội dung phản hồi sau khi AI trả lời xong.
-     */
     public String chatStream(
             String question,
             String productContext,
@@ -128,12 +105,6 @@ public class OllamaService {
                 ? ""
                 : productContext.trim();
 
-        /*
-         * Quy tắc tư vấn:
-         * - Không tự bịa thông tin sản phẩm.
-         * - Chỉ khẳng định thông tin được hệ thống cung cấp.
-         * - Khi không đủ dữ liệu, chủ động gợi ý gặp nhân viên.
-         */
         String systemPrompt =
                 "Bạn là trợ lý tư vấn mua sắm của website SmartSales. "
 
@@ -274,7 +245,6 @@ public class OllamaService {
                 throw (IllegalStateException) e;
             }
 
-            // Khách đóng khung chat / mất kết nối giữa chừng.
             if (e instanceof UncheckedIOException) {
                 throw new IllegalStateException(
                         "Khách hàng đã ngắt kết nối",
@@ -294,10 +264,6 @@ public class OllamaService {
         }
     }
 
-    /**
-     * Đọc phản hồi dạng stream của Ollama: mỗi dòng là một JSON
-     * chứa một đoạn chữ, dòng cuối có "done": true.
-     */
     private String readStream(
             HttpRequest request,
             Consumer<String> onToken

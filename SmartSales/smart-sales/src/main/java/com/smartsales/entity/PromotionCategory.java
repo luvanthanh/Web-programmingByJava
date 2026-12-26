@@ -1,31 +1,10 @@
 package com.smartsales.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-/**
- * =========================================================
- * PROMOTION CATEGORY
- * =========================================================
- *
- * Bảng trung gian giữa:
- *      promotions
- *          và
- *      categories
- *
- * Dùng khi chương trình khuyến mại có:
- *      scopeType = CATEGORY
- *
- * Một promotion có thể áp dụng cho:
- *      - 1 danh mục
- *      - nhiều danh mục
- *
- * Ví dụ:
- *      SMART9
- *          ├── Điện thoại
- *          └── Laptop
- *
- * =========================================================
- */
 @Entity
 @Table(
         name = "promotion_categories",
@@ -39,15 +18,14 @@ import jakarta.persistence.*;
                 )
         }
 )
+@Getter
+@Setter
+@NoArgsConstructor
 public class PromotionCategory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    // =====================================================
-    // CHƯƠNG TRÌNH KHUYẾN MẠI
-    // =====================================================
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
@@ -56,10 +34,6 @@ public class PromotionCategory {
     )
     private Promotion promotion;
 
-    // =====================================================
-    // DANH MỤC ĐƯỢC ÁP DỤNG
-    // =====================================================
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "category_id",
@@ -67,38 +41,4 @@ public class PromotionCategory {
     )
     private Category category;
 
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
-    public PromotionCategory() {
-    }
-
-    // =====================================================
-    // GETTER / SETTER
-    // =====================================================
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Promotion getPromotion() {
-        return promotion;
-    }
-
-    public void setPromotion(Promotion promotion) {
-        this.promotion = promotion;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
-
-    public void setCategory(Category category) {
-        this.category = category;
-    }
 }

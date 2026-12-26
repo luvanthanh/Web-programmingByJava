@@ -17,30 +17,11 @@ public class CustomerOrderSummaryResponse {
 
     private String status;
 
-    /*
-     * Danh sách các sản phẩm có trong đơn hàng.
-     *
-     * Giữ nguyên các field cũ ở phía trên để không
-     * làm ảnh hưởng đến chức năng hiện tại.
-     */
     private List<CustomerOrderProductResponse> products =
             new ArrayList<>();
 
-
-    // =========================================================
-    // CONSTRUCTOR MẶC ĐỊNH
-    // =========================================================
-
     public CustomerOrderSummaryResponse() {
     }
-
-
-    // =========================================================
-    // CONSTRUCTOR CŨ
-    //
-    // Giữ lại constructor này để tránh ảnh hưởng đến
-    // những đoạn code hiện tại đang sử dụng.
-    // =========================================================
 
     public CustomerOrderSummaryResponse(
             Long id,
@@ -55,13 +36,6 @@ public class CustomerOrderSummaryResponse {
         this.totalAmount = totalAmount;
         this.status = status;
     }
-
-
-    // =========================================================
-    // CONSTRUCTOR MỚI
-    //
-    // Dùng khi backend trả thêm danh sách sản phẩm.
-    // =========================================================
 
     public CustomerOrderSummaryResponse(
             Long id,
@@ -83,11 +57,6 @@ public class CustomerOrderSummaryResponse {
                         : new ArrayList<>();
     }
 
-
-    // =========================================================
-    // GETTER / SETTER
-    // =========================================================
-
     public Long getId() {
         return id;
     }
@@ -95,7 +64,6 @@ public class CustomerOrderSummaryResponse {
     public void setId(Long id) {
         this.id = id;
     }
-
 
     public LocalDateTime getOrderDate() {
         return orderDate;
@@ -105,7 +73,6 @@ public class CustomerOrderSummaryResponse {
         this.orderDate = orderDate;
     }
 
-
     public Integer getProductQuantity() {
         return productQuantity;
     }
@@ -113,7 +80,6 @@ public class CustomerOrderSummaryResponse {
     public void setProductQuantity(Integer productQuantity) {
         this.productQuantity = productQuantity;
     }
-
 
     public BigDecimal getTotalAmount() {
         return totalAmount;
@@ -123,7 +89,6 @@ public class CustomerOrderSummaryResponse {
         this.totalAmount = totalAmount;
     }
 
-
     public String getStatus() {
         return status;
     }
@@ -131,11 +96,6 @@ public class CustomerOrderSummaryResponse {
     public void setStatus(String status) {
         this.status = status;
     }
-
-
-    // =========================================================
-    // PRODUCTS
-    // =========================================================
 
     public List<CustomerOrderProductResponse> getProducts() {
         return products;

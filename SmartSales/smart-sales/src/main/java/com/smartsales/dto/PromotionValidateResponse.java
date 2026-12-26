@@ -4,23 +4,9 @@ import java.math.BigDecimal;
 
 public class PromotionValidateResponse {
 
-    // =====================================================
-    // TRẠNG THÁI
-    // =====================================================
-
     private boolean valid;
 
-
-    // =====================================================
-    // THÔNG BÁO
-    // =====================================================
-
     private String message;
-
-
-    // =====================================================
-    // THÔNG TIN KHUYẾN MẠI
-    // =====================================================
 
     private Long promotionId;
 
@@ -32,32 +18,16 @@ public class PromotionValidateResponse {
 
     private BigDecimal discountValue;
 
-
-    // =====================================================
-    // TIỀN
-    // =====================================================
-
-    // Số tiền đơn hàng trước giảm
     private BigDecimal orderAmount;
 
-    // Số tiền được giảm
     private BigDecimal discountAmount;
 
-    // Số tiền sau giảm
     private BigDecimal finalAmount;
 
     private Long customerId;
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
 
     public PromotionValidateResponse() {
     }
-
-
-    // =====================================================
-    // GETTER / SETTER
-    // =====================================================
 
     public boolean isValid() {
         return valid;
@@ -67,7 +37,6 @@ public class PromotionValidateResponse {
         this.valid = valid;
     }
 
-
     public String getMessage() {
         return message;
     }
@@ -75,7 +44,6 @@ public class PromotionValidateResponse {
     public void setMessage(String message) {
         this.message = message;
     }
-
 
     public Long getPromotionId() {
         return promotionId;
@@ -85,7 +53,6 @@ public class PromotionValidateResponse {
         this.promotionId = promotionId;
     }
 
-
     public String getCode() {
         return code;
     }
@@ -93,7 +60,6 @@ public class PromotionValidateResponse {
     public void setCode(String code) {
         this.code = code;
     }
-
 
     public String getName() {
         return name;
@@ -103,7 +69,6 @@ public class PromotionValidateResponse {
         this.name = name;
     }
 
-
     public String getDiscountType() {
         return discountType;
     }
@@ -111,7 +76,6 @@ public class PromotionValidateResponse {
     public void setDiscountType(String discountType) {
         this.discountType = discountType;
     }
-
 
     public BigDecimal getDiscountValue() {
         return discountValue;
@@ -121,7 +85,6 @@ public class PromotionValidateResponse {
         this.discountValue = discountValue;
     }
 
-
     public BigDecimal getOrderAmount() {
         return orderAmount;
     }
@@ -130,7 +93,6 @@ public class PromotionValidateResponse {
         this.orderAmount = orderAmount;
     }
 
-
     public BigDecimal getDiscountAmount() {
         return discountAmount;
     }
@@ -138,7 +100,6 @@ public class PromotionValidateResponse {
     public void setDiscountAmount(BigDecimal discountAmount) {
         this.discountAmount = discountAmount;
     }
-
 
     public BigDecimal getFinalAmount() {
         return finalAmount;

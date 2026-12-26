@@ -20,17 +20,14 @@ public class CategoryService {
         this.productService = productService;
     }
 
-    // CREATE
     public Category createCategory(Category category) {
         return categoryRepository.save(category);
     }
 
-    // READ ALL
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }
 
-    // READ BY ID
     public Category getCategoryById(Long id) {
 
         return categoryRepository.findById(id)
@@ -40,7 +37,6 @@ public class CategoryService {
                         ));
     }
 
-    // UPDATE
     public Category updateCategory(
             Long id,
             Category category) {
@@ -69,7 +65,6 @@ public class CategoryService {
         );
     }
 
-    // DELETE CATEGORY + TOÀN BỘ PRODUCT
     public void deleteCategory(Long id) {
 
         Category existingCategory =
@@ -79,10 +74,8 @@ public class CategoryService {
                                         "Không tìm thấy category"
                                 ));
 
-        // 1. Xóa tất cả sản phẩm thuộc danh mục
         productService.deleteProductsByCategoryId(id);
 
-        // 2. Xóa danh mục
         categoryRepository.delete(existingCategory);
     }
 }

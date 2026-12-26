@@ -5,20 +5,15 @@ import com.smartsales.entity.Product;
 import com.smartsales.entity.Promotion;
 import com.smartsales.entity.PromotionCategory;
 import com.smartsales.entity.PromotionProduct;
-
 import com.smartsales.repository.CategoryRepository;
 import com.smartsales.repository.ProductRepository;
 import com.smartsales.repository.PromotionCategoryRepository;
 import com.smartsales.repository.PromotionProductRepository;
 import com.smartsales.repository.PromotionRepository;
 import com.smartsales.repository.PromotionUsageRepository;
-
 import jakarta.transaction.Transactional;
-
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
@@ -31,42 +26,15 @@ public class PromotionService {
 
     private final PromotionRepository promotionRepository;
 
-    // =====================================================
-    // PROMOTION USAGE
-    // =====================================================
-    // Kiểm tra khách hàng đã sử dụng promotion chưa.
-    // =====================================================
-
     private final PromotionUsageRepository promotionUsageRepository;
-
-    // =====================================================
-    // PROMOTION CATEGORY
-    // =====================================================
 
     private final PromotionCategoryRepository promotionCategoryRepository;
 
-    // =====================================================
-    // PROMOTION PRODUCT
-    // =====================================================
-
     private final PromotionProductRepository promotionProductRepository;
-
-    // =====================================================
-    // CATEGORY REPOSITORY
-    // =====================================================
 
     private final CategoryRepository categoryRepository;
 
-    // =====================================================
-    // PRODUCT REPOSITORY
-    // =====================================================
-
     private final ProductRepository productRepository;
-
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
 
     public PromotionService(
             PromotionRepository promotionRepository,
@@ -96,27 +64,6 @@ public class PromotionService {
                 productRepository;
     }
 
-
-    // =====================================================
-// PHẦN 1 - ADMIN CRUD PROMOTION
-// =====================================================
-
-
-// =====================================================
-// TỰ ĐỘNG NGƯNG HOẠT ĐỘNG KHUYẾN MẠI ĐÃ HẾT HẠN
-// =====================================================
-//
-// Hàm này kiểm tra tất cả promotion:
-//
-// ACTIVE + endDate <= hiện tại
-//
-// => chuyển thành INACTIVE.
-//
-// Hàm được gọi bởi Scheduler và cũng được gọi
-// trước khi lấy/kiểm tra promotion.
-//
-// =====================================================
-
     @Transactional
     public void deactivateExpiredPromotions() {
 
@@ -124,20 +71,6 @@ public class PromotionService {
                 LocalDateTime.now()
         );
     }
-
-
-// =====================================================
-// SCHEDULER
-// =====================================================
-//
-// Tự động chạy mỗi 60 giây.
-//
-// Ví dụ:
-//
-// 18:00:00 -> promotion hết hạn
-// 18:00:xx -> scheduler sẽ cập nhật ACTIVE -> INACTIVE
-//
-// =====================================================
 
     @Scheduled(
             fixedRate = 60000,
@@ -149,32 +82,18 @@ public class PromotionService {
         deactivateExpiredPromotions();
     }
 
-
-// =====================================================
-// LẤY TẤT CẢ KHUYẾN MẠI
-// =====================================================
-
     @Transactional
     public List<Promotion> getAllPromotions() {
 
-        // Cập nhật ngay các promotion đã hết hạn
-        // trước khi trả dữ liệu cho Admin.
         deactivateExpiredPromotions();
 
         return promotionRepository.findAll();
     }
 
-
-    // =====================================================
-    // LẤY CHI TIẾT KHUYẾN MẠI
-    // =====================================================
-
     @Transactional
     public Promotion getPromotionById(Long id) {
 
-        // Cập nhật ngay các promotion vừa hết hạn.
         deactivateExpiredPromotions();
-
 
         if (id == null) {
 
@@ -182,7 +101,6 @@ public class PromotionService {
                     "ID khuyến mại không được để trống"
             );
         }
-
 
         return promotionRepository
                 .findById(id)
@@ -193,11 +111,6 @@ public class PromotionService {
                         )
                 );
     }
-
-
-    // =====================================================
-    // LẤY DANH MỤC CỦA PROMOTION
-    // =====================================================
 
     public List<Long> getPromotionCategoryIds(
             Long promotionId
@@ -212,11 +125,6 @@ public class PromotionService {
                 .collect(Collectors.toList());
     }
 
-
-    // =====================================================
-    // LẤY SẢN PHẨM CỦA PROMOTION
-    // =====================================================
-
     public List<Long> getPromotionProductIds(
             Long promotionId
     ) {
@@ -230,27 +138,6 @@ public class PromotionService {
                 .collect(Collectors.toList());
     }
 
-
-    // =====================================================
-    // TẠO PROMOTION
-    // =====================================================
-    //
-    // Admin tạo chương trình khuyến mại.
-    //
-    // scope:
-    //
-    // ALL
-    // CATEGORY
-    // PRODUCT
-    //
-    // categoryIds:
-    // danh sách category được chọn.
-    //
-    // productIds:
-    // danh sách product được chọn.
-    //
-    // =====================================================
-
     @Transactional
     public Promotion createPromotion(
             Promotion promotion,
@@ -258,18 +145,9 @@ public class PromotionService {
             List<Long> productIds
     ) {
 
-        // -------------------------------------------------
-        // VALIDATE THÔNG TIN CHUNG
-        // -------------------------------------------------
-
         validatePromotionData(
                 promotion
         );
-
-
-        // -------------------------------------------------
-        // CHUẨN HÓA CODE
-        // -------------------------------------------------
 
         String code =
                 promotion.getCode()
@@ -277,11 +155,6 @@ public class PromotionService {
                         .toUpperCase();
 
         promotion.setCode(code);
-
-
-        // -------------------------------------------------
-        // KIỂM TRA CODE TRÙNG
-        // -------------------------------------------------
 
         if (promotionRepository.existsByCode(code)) {
 
@@ -292,17 +165,7 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // KHÔNG CHO FRONTEND TỰ GÁN USED COUNT
-        // -------------------------------------------------
-
         promotion.setUsedCount(0);
-
-
-        // -------------------------------------------------
-        // CHUẨN HÓA SCOPE
-        // -------------------------------------------------
 
         String scopeType =
                 normalizeScope(
@@ -313,20 +176,10 @@ public class PromotionService {
                 scopeType
         );
 
-
-        // -------------------------------------------------
-        // LƯU PROMOTION
-        // -------------------------------------------------
-
         Promotion savedPromotion =
                 promotionRepository.save(
                         promotion
                 );
-
-
-        // -------------------------------------------------
-        // LƯU PHẠM VI
-        // -------------------------------------------------
 
         savePromotionScope(
                 savedPromotion,
@@ -334,14 +187,8 @@ public class PromotionService {
                 productIds
         );
 
-
         return savedPromotion;
     }
-
-
-    // =====================================================
-    // CẬP NHẬT PROMOTION
-    // =====================================================
 
     @Transactional
     public Promotion updatePromotion(
@@ -351,37 +198,18 @@ public class PromotionService {
             List<Long> productIds
     ) {
 
-        // -------------------------------------------------
-        // TÌM PROMOTION HIỆN TẠI
-        // -------------------------------------------------
-
         Promotion existingPromotion =
                 getPromotionById(id);
-
-
-        // -------------------------------------------------
-        // VALIDATE
-        // -------------------------------------------------
 
         validatePromotionData(
                 requestPromotion
         );
-
-
-        // -------------------------------------------------
-        // CHUẨN HÓA CODE
-        // -------------------------------------------------
 
         String newCode =
                 requestPromotion
                         .getCode()
                         .trim()
                         .toUpperCase();
-
-
-        // -------------------------------------------------
-        // KIỂM TRA CODE TRÙNG VỚI PROMOTION KHÁC
-        // -------------------------------------------------
 
         if (!existingPromotion
                 .getCode()
@@ -397,11 +225,6 @@ public class PromotionService {
                 );
             }
         }
-
-
-        // -------------------------------------------------
-        // CẬP NHẬT THÔNG TIN
-        // -------------------------------------------------
 
         existingPromotion.setName(
                 requestPromotion.getName().trim()
@@ -449,11 +272,6 @@ public class PromotionService {
                         .toUpperCase()
         );
 
-
-        // -------------------------------------------------
-        // CẬP NHẬT SCOPE
-        // -------------------------------------------------
-
         String scopeType =
                 normalizeScope(
                         requestPromotion.getScopeType()
@@ -463,31 +281,10 @@ public class PromotionService {
                 scopeType
         );
 
-
-        // -------------------------------------------------
-        // KHÔNG CHO SỬA USED COUNT
-        // -------------------------------------------------
-        //
-        // usedCount phải phản ánh số lượt sử dụng thật.
-        //
-        // Admin chỉ được sửa usageLimit.
-        //
-        // -------------------------------------------------
-
-
-        // -------------------------------------------------
-        // LƯU PROMOTION
-        // -------------------------------------------------
-
         Promotion savedPromotion =
                 promotionRepository.save(
                         existingPromotion
                 );
-
-
-        // -------------------------------------------------
-        // XÓA PHẠM VI CŨ
-        // -------------------------------------------------
 
         promotionCategoryRepository
                 .deleteByPromotionId(id);
@@ -495,67 +292,26 @@ public class PromotionService {
         promotionProductRepository
                 .deleteByPromotionId(id);
 
-
-        // -------------------------------------------------
-        // LƯU PHẠM VI MỚI
-        // -------------------------------------------------
-
         savePromotionScope(
                 savedPromotion,
                 categoryIds,
                 productIds
         );
 
-
         return savedPromotion;
     }
-
-
-    // =====================================================
-// XÓA PROMOTION
-// =====================================================
-//
-// QUY TẮC:
-//
-// 1. Promotion chưa từng được sử dụng
-//    → Được phép xóa.
-//
-// 2. Promotion đã từng được sử dụng
-//    → Không được xóa.
-//
-// Vì promotion_usages lưu lịch sử sử dụng
-// của khách hàng và liên kết với đơn hàng.
-//
-// =====================================================
 
     @Transactional
     public void deletePromotion(
             Long id
     ) {
 
-        // -------------------------------------------------
-        // 1. TÌM PROMOTION
-        // -------------------------------------------------
-
         Promotion promotion =
                 getPromotionById(id);
-
-
-        // -------------------------------------------------
-        // 2. KIỂM TRA LỊCH SỬ SỬ DỤNG
-        // -------------------------------------------------
-        //
-        // Không chỉ dựa vào usedCount.
-        //
-        // Kiểm tra trực tiếp bảng promotion_usages
-        // để tránh trường hợp usedCount không đồng bộ.
-        //
-        // -------------------------------------------------
 
         boolean hasUsage =
                 promotionUsageRepository
                         .existsByPromotionId(id);
-
 
         if (hasUsage) {
 
@@ -566,38 +322,16 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 3. XÓA CATEGORY MAPPING
-        // -------------------------------------------------
-
         promotionCategoryRepository
                 .deleteByPromotionId(id);
 
-
-        // -------------------------------------------------
-        // 4. XÓA PRODUCT MAPPING
-        // -------------------------------------------------
-
         promotionProductRepository
                 .deleteByPromotionId(id);
-
-
-        // -------------------------------------------------
-        // 5. XÓA PROMOTION
-        // -------------------------------------------------
 
         promotionRepository.delete(
                 promotion
         );
     }
-
-
-
-
-    // =====================================================
-    // LƯU PHẠM VI PROMOTION
-    // =====================================================
 
     private void savePromotionScope(
             Promotion promotion,
@@ -608,22 +342,10 @@ public class PromotionService {
         String scopeType =
                 promotion.getScopeType();
 
-
-        // =================================================
-        // ALL
-        // =================================================
-
         if ("ALL".equals(scopeType)) {
-
-            // Không cần lưu category/product.
 
             return;
         }
-
-
-        // =================================================
-        // CATEGORY
-        // =================================================
 
         if ("CATEGORY".equals(scopeType)) {
 
@@ -635,18 +357,12 @@ public class PromotionService {
                 );
             }
 
-
-            // -------------------------------------------------
-            // XÓA ID TRÙNG
-            // -------------------------------------------------
-
             List<Long> distinctCategoryIds =
                     categoryIds
                             .stream()
                             .filter(Objects::nonNull)
                             .distinct()
                             .collect(Collectors.toList());
-
 
             for (Long categoryId :
                     distinctCategoryIds) {
@@ -661,7 +377,6 @@ public class PromotionService {
                                         )
                                 );
 
-
                 PromotionCategory
                         promotionCategory =
                         new PromotionCategory();
@@ -674,7 +389,6 @@ public class PromotionService {
                         category
                 );
 
-
                 promotionCategoryRepository.save(
                         promotionCategory
                 );
@@ -682,11 +396,6 @@ public class PromotionService {
 
             return;
         }
-
-
-        // =================================================
-        // PRODUCT
-        // =================================================
 
         if ("PRODUCT".equals(scopeType)) {
 
@@ -698,18 +407,12 @@ public class PromotionService {
                 );
             }
 
-
-            // -------------------------------------------------
-            // XÓA ID TRÙNG
-            // -------------------------------------------------
-
             List<Long> distinctProductIds =
                     productIds
                             .stream()
                             .filter(Objects::nonNull)
                             .distinct()
                             .collect(Collectors.toList());
-
 
             for (Long productId :
                     distinctProductIds) {
@@ -724,7 +427,6 @@ public class PromotionService {
                                         )
                                 );
 
-
                 PromotionProduct
                         promotionProduct =
                         new PromotionProduct();
@@ -737,7 +439,6 @@ public class PromotionService {
                         product
                 );
 
-
                 promotionProductRepository.save(
                         promotionProduct
                 );
@@ -746,20 +447,10 @@ public class PromotionService {
             return;
         }
 
-
-        // =================================================
-        // SCOPE KHÔNG HỢP LỆ
-        // =================================================
-
         throw new RuntimeException(
                 "Phạm vi khuyến mại không hợp lệ"
         );
     }
-
-
-    // =====================================================
-    // VALIDATE DỮ LIỆU PROMOTION
-    // =====================================================
 
     private void validatePromotionData(
             Promotion promotion
@@ -772,11 +463,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // NAME
-        // -------------------------------------------------
-
         if (promotion.getName() == null
                 || promotion.getName().trim().isEmpty()) {
 
@@ -785,11 +471,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // CODE
-        // -------------------------------------------------
-
         if (promotion.getCode() == null
                 || promotion.getCode().trim().isEmpty()) {
 
@@ -797,11 +478,6 @@ public class PromotionService {
                     "Mã khuyến mại không được để trống"
             );
         }
-
-
-        // -------------------------------------------------
-        // DISCOUNT TYPE
-        // -------------------------------------------------
 
         if (promotion.getDiscountType() == null
                 || promotion.getDiscountType()
@@ -813,12 +489,10 @@ public class PromotionService {
             );
         }
 
-
         String discountType =
                 promotion.getDiscountType()
                         .trim()
                         .toUpperCase();
-
 
         if (!"PERCENT".equals(discountType)
                 && !"FIXED".equals(discountType)) {
@@ -827,11 +501,6 @@ public class PromotionService {
                     "Loại khuyến mại không hợp lệ"
             );
         }
-
-
-        // -------------------------------------------------
-        // DISCOUNT VALUE
-        // -------------------------------------------------
 
         if (promotion.getDiscountValue() == null
                 || promotion.getDiscountValue()
@@ -842,11 +511,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // PERCENT <= 100
-        // -------------------------------------------------
-
         if ("PERCENT".equals(discountType)
                 && promotion.getDiscountValue()
                 .compareTo(BigDecimal.valueOf(100)) > 0) {
@@ -855,11 +519,6 @@ public class PromotionService {
                     "Giảm theo phần trăm không được lớn hơn 100%"
             );
         }
-
-
-        // -------------------------------------------------
-        // MAX DISCOUNT
-        // -------------------------------------------------
 
         if (promotion.getMaxDiscount() != null
                 && promotion.getMaxDiscount()
@@ -870,18 +529,12 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // MIN ORDER
-        // -------------------------------------------------
-
         if (promotion.getMinOrderAmount() == null) {
 
             promotion.setMinOrderAmount(
                     BigDecimal.ZERO
             );
         }
-
 
         if (promotion.getMinOrderAmount()
                 .compareTo(BigDecimal.ZERO) < 0) {
@@ -891,11 +544,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // USAGE LIMIT
-        // -------------------------------------------------
-
         if (promotion.getUsageLimit() == null
                 || promotion.getUsageLimit() <= 0) {
 
@@ -904,11 +552,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // NGÀY BẮT ĐẦU / KẾT THÚC
-        // -------------------------------------------------
-
         if (promotion.getStartDate() == null
                 || promotion.getEndDate() == null) {
 
@@ -916,7 +559,6 @@ public class PromotionService {
                     "Ngày bắt đầu và ngày kết thúc không được để trống"
             );
         }
-
 
         if (promotion.getEndDate()
                 .isBefore(
@@ -928,11 +570,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // STATUS
-        // -------------------------------------------------
-
         if (promotion.getStatus() == null
                 || promotion.getStatus()
                 .trim()
@@ -943,12 +580,10 @@ public class PromotionService {
             );
         }
 
-
         String status =
                 promotion.getStatus()
                         .trim()
                         .toUpperCase();
-
 
         if (!"ACTIVE".equals(status)
                 && !"INACTIVE".equals(status)) {
@@ -958,15 +593,9 @@ public class PromotionService {
             );
         }
 
-
         promotion.setStatus(status);
         promotion.setDiscountType(discountType);
     }
-
-
-    // =====================================================
-    // CHUẨN HÓA SCOPE
-    // =====================================================
 
     private String normalizeScope(
             String scopeType
@@ -978,10 +607,8 @@ public class PromotionService {
             return "ALL";
         }
 
-
         String normalized =
                 scopeType.trim().toUpperCase();
-
 
         if (!"ALL".equals(normalized)
                 && !"CATEGORY".equals(normalized)
@@ -992,21 +619,8 @@ public class PromotionService {
             );
         }
 
-
         return normalized;
     }
-
-
-    // =====================================================
-    // =====================================================
-    // PHẦN 2 - CHECKOUT / VALIDATE PROMOTION
-    // =====================================================
-    // =====================================================
-
-
-    // =====================================================
-    // TÌM KHUYẾN MẠI THEO MÃ
-    // =====================================================
 
     public Promotion findByCode(String code) {
 
@@ -1016,20 +630,13 @@ public class PromotionService {
             return null;
         }
 
-
         String normalizedCode =
                 code.trim().toUpperCase();
-
 
         return promotionRepository
                 .findByCode(normalizedCode)
                 .orElse(null);
     }
-
-
-    // =====================================================
-    // KIỂM TRA MÃ KHUYẾN MẠI
-    // =====================================================
 
     @Transactional
     public Promotion validatePromotion(
@@ -1037,22 +644,8 @@ public class PromotionService {
             BigDecimal orderAmount,
             Long customerId
     ) {
-        // =================================================
-        // CẬP NHẬT PROMOTION HẾT HẠN TRƯỚC KHI VALIDATE
-        // =================================================
-        //
-        // Điều này đảm bảo:
-        //
-        // endDate đã qua
-        //
-        // => ACTIVE sẽ được chuyển thành INACTIVE
-        //
-        // ngay cả khi Scheduler chưa chạy đến lượt.
-        //
+
         deactivateExpiredPromotions();
-        // -------------------------------------------------
-        // 1. KIỂM TRA CODE
-        // -------------------------------------------------
 
         if (code == null
                 || code.trim().isEmpty()) {
@@ -1062,11 +655,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 2. CUSTOMER
-        // -------------------------------------------------
-
         if (customerId == null) {
 
             throw new RuntimeException(
@@ -1074,18 +662,8 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 3. CHUẨN HÓA CODE
-        // -------------------------------------------------
-
         String normalizedCode =
                 code.trim().toUpperCase();
-
-
-        // -------------------------------------------------
-        // 4. TÌM PROMOTION
-        // -------------------------------------------------
 
         Promotion promotion =
                 promotionRepository
@@ -1096,11 +674,6 @@ public class PromotionService {
                                 )
                         );
 
-
-        // -------------------------------------------------
-        // 5. STATUS
-        // -------------------------------------------------
-
         if (!"ACTIVE".equalsIgnoreCase(
                 promotion.getStatus()
         )) {
@@ -1110,14 +683,8 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 6. THỜI GIAN
-        // -------------------------------------------------
-
         LocalDateTime now =
                 LocalDateTime.now();
-
 
         if (now.isBefore(
                 promotion.getStartDate()
@@ -1128,7 +695,6 @@ public class PromotionService {
             );
         }
 
-
         if (now.isAfter(
                 promotion.getEndDate()
         )) {
@@ -1138,11 +704,6 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 7. USAGE LIMIT
-        // -------------------------------------------------
-
         if (promotion.getUsedCount()
                 >= promotion.getUsageLimit()) {
 
@@ -1151,18 +712,12 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 8. ORDER AMOUNT
-        // -------------------------------------------------
-
         if (orderAmount == null) {
 
             throw new RuntimeException(
                     "Không xác định được giá trị đơn hàng"
             );
         }
-
 
         if (orderAmount.compareTo(
                 promotion.getMinOrderAmount()
@@ -1176,18 +731,12 @@ public class PromotionService {
             );
         }
 
-
-        // -------------------------------------------------
-        // 9. KIỂM TRA KHÁCH ĐÃ DÙNG
-        // -------------------------------------------------
-
         boolean alreadyUsed =
                 promotionUsageRepository
                         .existsByPromotionIdAndCustomerId(
                                 promotion.getId(),
                                 customerId
                         );
-
 
         if (alreadyUsed) {
 
@@ -1196,14 +745,8 @@ public class PromotionService {
             );
         }
 
-
         return promotion;
     }
-
-
-    // =====================================================
-    // TÍNH TIỀN GIẢM
-    // =====================================================
 
     public BigDecimal calculateDiscount(
             Promotion promotion,
@@ -1214,7 +757,6 @@ public class PromotionService {
             return BigDecimal.ZERO;
         }
 
-
         if (orderAmount == null
                 || orderAmount.compareTo(
                 BigDecimal.ZERO
@@ -1223,13 +765,7 @@ public class PromotionService {
             return BigDecimal.ZERO;
         }
 
-
         BigDecimal discount;
-
-
-        // -------------------------------------------------
-        // PERCENT
-        // -------------------------------------------------
 
         if ("PERCENT".equalsIgnoreCase(
                 promotion.getDiscountType()
@@ -1247,11 +783,6 @@ public class PromotionService {
                             );
         }
 
-
-        // -------------------------------------------------
-        // FIXED
-        // -------------------------------------------------
-
         else if ("FIXED".equalsIgnoreCase(
                 promotion.getDiscountType()
         )) {
@@ -1260,22 +791,12 @@ public class PromotionService {
                     promotion.getDiscountValue();
         }
 
-
-        // -------------------------------------------------
-        // INVALID
-        // -------------------------------------------------
-
         else {
 
             throw new RuntimeException(
                     "Loại khuyến mại không hợp lệ"
             );
         }
-
-
-        // -------------------------------------------------
-        // MAX DISCOUNT
-        // -------------------------------------------------
 
         if (promotion.getMaxDiscount() != null
                 && discount.compareTo(
@@ -1286,11 +807,6 @@ public class PromotionService {
                     promotion.getMaxDiscount();
         }
 
-
-        // -------------------------------------------------
-        // KHÔNG GIẢM QUÁ GIÁ TRỊ ĐƯỢC ÁP DỤNG
-        // -------------------------------------------------
-
         if (discount.compareTo(
                 orderAmount
         ) > 0) {
@@ -1299,17 +815,11 @@ public class PromotionService {
                     orderAmount;
         }
 
-
         return discount.setScale(
                 2,
                 RoundingMode.HALF_UP
         );
     }
-
-
-    // =====================================================
-    // TÍNH TỔNG TIỀN SAU GIẢM
-    // =====================================================
 
     public BigDecimal calculateFinalAmount(
             BigDecimal orderAmount,
@@ -1321,19 +831,16 @@ public class PromotionService {
             return BigDecimal.ZERO;
         }
 
-
         if (discount == null) {
 
             discount =
                     BigDecimal.ZERO;
         }
 
-
         BigDecimal finalAmount =
                 orderAmount.subtract(
                         discount
                 );
-
 
         if (finalAmount.compareTo(
                 BigDecimal.ZERO
@@ -1343,17 +850,11 @@ public class PromotionService {
                     BigDecimal.ZERO;
         }
 
-
         return finalAmount.setScale(
                 2,
                 RoundingMode.HALF_UP
         );
     }
-
-
-    // =====================================================
-    // KIỂM TRA SẢN PHẨM ĐƯỢC ÁP DỤNG KHUYẾN MẠI
-    // =====================================================
 
     public boolean isProductEligible(
             Promotion promotion,
@@ -1366,20 +867,13 @@ public class PromotionService {
             return false;
         }
 
-
         if (productId == null) {
 
             return false;
         }
 
-
         String scopeType =
                 promotion.getScopeType();
-
-
-        // -------------------------------------------------
-        // ALL
-        // -------------------------------------------------
 
         if ("ALL".equalsIgnoreCase(
                 scopeType
@@ -1387,11 +881,6 @@ public class PromotionService {
 
             return true;
         }
-
-
-        // -------------------------------------------------
-        // CATEGORY
-        // -------------------------------------------------
 
         if ("CATEGORY".equalsIgnoreCase(
                 scopeType
@@ -1402,18 +891,12 @@ public class PromotionService {
                 return false;
             }
 
-
             return promotionCategoryRepository
                     .existsByPromotionIdAndCategoryId(
                             promotion.getId(),
                             categoryId
                     );
         }
-
-
-        // -------------------------------------------------
-        // PRODUCT
-        // -------------------------------------------------
 
         if ("PRODUCT".equalsIgnoreCase(
                 scopeType
@@ -1426,14 +909,8 @@ public class PromotionService {
                     );
         }
 
-
         return false;
     }
-
-
-    // =====================================================
-    // ALIAS
-    // =====================================================
 
     public boolean isPromotionApplicableToProduct(
             Promotion promotion,
@@ -1448,11 +925,6 @@ public class PromotionService {
         );
     }
 
-
-    // =====================================================
-    // KIỂM TRA CODE TỒN TẠI
-    // =====================================================
-
     public boolean existsByCode(
             String code
     ) {
@@ -1463,17 +935,11 @@ public class PromotionService {
             return false;
         }
 
-
         return promotionRepository
                 .existsByCode(
                         code.trim().toUpperCase()
                 );
     }
-
-
-    // =====================================================
-    // FORMAT TIỀN
-    // =====================================================
 
     private String formatMoney(
             BigDecimal amount
@@ -1483,7 +949,6 @@ public class PromotionService {
 
             return "0đ";
         }
-
 
         return amount
                 .setScale(

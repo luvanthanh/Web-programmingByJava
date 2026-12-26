@@ -16,62 +16,13 @@ import com.smartsales.repository.CustomerRepository;
 import com.smartsales.repository.ProductRepository;
 import com.smartsales.repository.StaffChatPresenceRepository;
 import com.smartsales.repository.UserRepository;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-
-/**
- * ============================================================
- * CHAT SERVICE
- * ============================================================
- *
- * Xử lý toàn bộ nghiệp vụ chat giữa:
- *
- * CUSTOMER <-> EMPLOYEE
- *
- * Luồng chính:
- *
- * CUSTOMER
- *      |
- *      v
- * Tạo yêu cầu chat
- *      |
- *      +---- Có nhân viên online
- *      |          |
- *      |          v
- *      |    Tự động phân nhân viên
- *      |          |
- *      |          v
- *      |       ASSIGNED
- *      |
- *      +---- Không có nhân viên online
- *                 |
- *                 v
- *              WAITING
- *
- * EMPLOYEE
- *      |
- *      v
- * TIẾP NHẬN
- *      |
- *      v
- * ACTIVE
- *      |
- *      v
- * Chat
- *      |
- *      v
- * CLOSED
- *
- * ============================================================
- */
 @Service
 public class ChatService {
 
@@ -86,11 +37,6 @@ public class ChatService {
     private final UserRepository userRepository;
 
     private final ProductRepository productRepository;
-
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
 
     public ChatService(
             ChatConversationRepository chatConversationRepository,
@@ -120,22 +66,11 @@ public class ChatService {
                 productRepository;
     }
 
-
-    // =========================================================
-    // CUSTOMER
-    //
-    // TẠO / MỞ CUỘC TRÒ CHUYỆN
-    // =========================================================
-
     @Transactional
     public ChatConversationResponse createConversation(
             Long userId,
             CreateChatRequest request
     ) {
-
-        // =====================================================
-        // 1. TÌM CUSTOMER
-        // =====================================================
 
         Customer customer =
                 customerRepository
@@ -146,28 +81,12 @@ public class ChatService {
                                 )
                         );
 
-
-        // =====================================================
-        // 2. KIỂM TRA CUỘC CHAT ĐANG MỞ
-        //
-        // Nếu khách đã có cuộc chat:
-        //
-        // WAITING
-        // ASSIGNED
-        // ACTIVE
-        //
-        // thì sử dụng lại cuộc chat đó.
-        //
-        // Không tạo nhiều cuộc chat trùng nhau.
-        // =====================================================
-
         List<ChatConversation.Status> openStatuses =
                 List.of(
                         ChatConversation.Status.WAITING,
                         ChatConversation.Status.ASSIGNED,
                         ChatConversation.Status.ACTIVE
                 );
-
 
         Optional<ChatConversation> existingConversation =
                 chatConversationRepository
@@ -176,9 +95,7 @@ public class ChatService {
                                 openStatuses
                         );
 
-
         ChatConversation conversation;
-
 
         if (existingConversation.isPresent()) {
 
@@ -186,10 +103,6 @@ public class ChatService {
                     existingConversation.get();
 
         } else {
-
-            // =================================================
-            // 3. TẠO CUỘC CHAT MỚI
-            // =================================================
 
             conversation =
                     new ChatConversation();
@@ -205,11 +118,6 @@ public class ChatService {
             conversation.setRequestedAt(
                     LocalDateTime.now()
             );
-
-
-            // =================================================
-            // 4. GẮN SẢN PHẨM NẾU KHÁCH ĐANG XEM SẢN PHẨM
-            // =================================================
 
             if (
                     request != null
@@ -231,14 +139,8 @@ public class ChatService {
                 }
             }
 
-
-            // =================================================
-            // 5. TỰ ĐỘNG PHÂN NHÂN VIÊN ONLINE
-            // =================================================
-
             User selectedStaff =
                     findBestOnlineStaff();
-
 
             if (selectedStaff != null) {
 
@@ -251,19 +153,11 @@ public class ChatService {
                 );
             }
 
-
             conversation =
                     chatConversationRepository.save(
                             conversation
                     );
         }
-
-
-        // =====================================================
-        // 6. KHÁCH CÓ THỂ GỬI TIN NHẮN NGAY KHI MỞ CHAT
-        //
-        // Nếu frontend gửi message ban đầu thì lưu luôn.
-        // =====================================================
 
         if (
                 request != null
@@ -280,30 +174,11 @@ public class ChatService {
             );
         }
 
-
-        // =====================================================
-        // 7. TRẢ RESPONSE
-        // =====================================================
-
         return toConversationResponse(
                 conversation,
                 userId
         );
     }
-
-
-    // =========================================================
-    // TÌM NHÂN VIÊN ONLINE TỐT NHẤT
-    //
-    // Quy tắc:
-    //
-    // 1. last_seen <= 30 giây
-    // 2. User ACTIVE
-    // 3. Role EMPLOYEE
-    // 4. Nhân viên có ít chat ASSIGNED + ACTIVE nhất
-    //
-    // Đây chính là load balancing.
-    // =========================================================
 
     private User findBestOnlineStaff() {
 
@@ -311,13 +186,11 @@ public class ChatService {
                 LocalDateTime.now()
                         .minusSeconds(30);
 
-
         List<StaffChatPresence> onlinePresences =
                 staffChatPresenceRepository
                         .findOnlineStaff(
                                 onlineSince
                         );
-
 
         if (
                 onlinePresences == null
@@ -327,10 +200,8 @@ public class ChatService {
             return null;
         }
 
-
         List<User> availableStaff =
                 new ArrayList<>();
-
 
         for (
                 StaffChatPresence presence :
@@ -341,19 +212,12 @@ public class ChatService {
                 continue;
             }
 
-
             User staff =
                     presence.getStaff();
-
 
             if (staff == null) {
                 continue;
             }
-
-
-            // =================================================
-            // CHỈ EMPLOYEE
-            // =================================================
 
             if (
                     staff.getRole() == null
@@ -366,11 +230,6 @@ public class ChatService {
                 continue;
             }
 
-
-            // =================================================
-            // TÀI KHOẢN PHẢI ACTIVE
-            // =================================================
-
             if (
                     staff.getStatus()
                             != User.Status.ACTIVE
@@ -379,34 +238,25 @@ public class ChatService {
                 continue;
             }
 
-
             availableStaff.add(
                     staff
             );
         }
 
-
         if (availableStaff.isEmpty()) {
             return null;
         }
-
-
-        // =====================================================
-        // CHỌN NHÂN VIÊN CÓ ÍT CHAT ĐANG XỬ LÝ NHẤT
-        // =====================================================
 
         User bestStaff = null;
 
         long lowestLoad =
                 Long.MAX_VALUE;
 
-
         List<ChatConversation.Status> activeStatuses =
                 List.of(
                         ChatConversation.Status.ASSIGNED,
                         ChatConversation.Status.ACTIVE
                 );
-
 
         for (User staff : availableStaff) {
 
@@ -416,7 +266,6 @@ public class ChatService {
                                     staff.getId(),
                                     activeStatuses
                             );
-
 
             if (
                     bestStaff == null
@@ -431,16 +280,8 @@ public class ChatService {
             }
         }
 
-
         return bestStaff;
     }
-
-
-    // =========================================================
-    // CUSTOMER
-    //
-    // LẤY CUỘC CHAT HIỆN TẠI
-    // =========================================================
 
     @Transactional
     public ChatConversationResponse getCurrentConversation(
@@ -456,14 +297,12 @@ public class ChatService {
                                 )
                         );
 
-
         List<ChatConversation.Status> openStatuses =
                 List.of(
                         ChatConversation.Status.WAITING,
                         ChatConversation.Status.ASSIGNED,
                         ChatConversation.Status.ACTIVE
                 );
-
 
         Optional<ChatConversation> conversation =
                 chatConversationRepository
@@ -472,24 +311,15 @@ public class ChatService {
                                 openStatuses
                         );
 
-
         if (conversation.isEmpty()) {
             return null;
         }
-
 
         return toConversationResponse(
                 conversation.get(),
                 userId
         );
     }
-
-
-    // =========================================================
-    // CUSTOMER
-    //
-    // LẤY LỊCH SỬ CÁC CUỘC CHAT
-    // =========================================================
 
     @Transactional(readOnly = true)
     public List<ChatConversationResponse> getCustomerConversations(
@@ -505,13 +335,11 @@ public class ChatService {
                                 )
                         );
 
-
         List<ChatConversation> conversations =
                 chatConversationRepository
                         .findByCustomerIdOrderByLastMessageAtDescIdDesc(
                                 customer.getId()
                         );
-
 
         return conversations
                 .stream()
@@ -524,35 +352,6 @@ public class ChatService {
                 .toList();
     }
 
-
-    // =========================================================
-    // EMPLOYEE
-    //
-    // LẤY DANH SÁCH INBOX
-    //
-    // Bao gồm:
-    //
-    // WAITING
-    // ASSIGNED
-    // ACTIVE
-    // CLOSED
-    //
-    // Quy tắc:
-    //
-    // WAITING:
-    //     Tất cả nhân viên có thể thấy.
-    //
-    // ASSIGNED:
-    //     Chỉ nhân viên được phân công thấy.
-    //
-    // ACTIVE:
-    //     Chỉ nhân viên đang xử lý thấy.
-    //
-    // CLOSED:
-    //     Chỉ nhân viên đã xử lý thấy trong
-    //     "Lịch sử gần đây".
-    // =========================================================
-
     @Transactional(readOnly = true)
     public List<ChatConversationResponse> getStaffInbox(
             Long staffId
@@ -562,35 +361,17 @@ public class ChatService {
                 staffId
         );
 
-
-        // =====================================================
-        // 1. YÊU CẦU MỚI
-        //
-        // WAITING chưa có nhân viên xử lý.
-        //
-        // Tất cả nhân viên có thể nhìn thấy.
-        // =====================================================
-
         List<ChatConversation> waitingConversations =
                 chatConversationRepository
                         .findByStatusOrderByRequestedAtAsc(
                                 ChatConversation.Status.WAITING
                         );
 
-
-        // =====================================================
-        // 2. CÁC CUỘC CHAT ĐÃ ĐƯỢC PHÂN CHO CHÍNH NHÂN VIÊN
-        //
-        // ASSIGNED
-        // ACTIVE
-        // =====================================================
-
         List<ChatConversation.Status> assignedStatuses =
                 List.of(
                         ChatConversation.Status.ASSIGNED,
                         ChatConversation.Status.ACTIVE
                 );
-
 
         List<ChatConversation> myActiveConversations =
                 chatConversationRepository
@@ -599,13 +380,6 @@ public class ChatService {
                                 assignedStatuses
                         );
 
-
-        // =====================================================
-        // 3. LỊCH SỬ CHAT ĐÃ KẾT THÚC
-        //
-        // CLOSED của chính nhân viên.
-        // =====================================================
-
         List<ChatConversation> historyConversations =
                 chatConversationRepository
                         .findByStaffIdAndStatusOrderByLastMessageAtDescIdDesc(
@@ -613,14 +387,8 @@ public class ChatService {
                                 ChatConversation.Status.CLOSED
                         );
 
-
-        // =====================================================
-        // 4. GỘP TẤT CẢ
-        // =====================================================
-
         List<ChatConversation> conversations =
                 new ArrayList<>();
-
 
         conversations.addAll(
                 waitingConversations
@@ -634,11 +402,6 @@ public class ChatService {
                 historyConversations
         );
 
-
-        // =====================================================
-        // 5. CONVERT SANG RESPONSE
-        // =====================================================
-
         return conversations
                 .stream()
                 .map(conversation ->
@@ -650,30 +413,14 @@ public class ChatService {
                 .toList();
     }
 
-
-
-    // =========================================================
-    // EMPLOYEE
-    //
-    // NHẬN CUỘC CHAT
-    //
-    // Khi nhân viên tiếp nhận lần đầu:
-    // - Gán nhân viên xử lý.
-    // - Chuyển trạng thái sang ACTIVE.
-    // - Tự động gửi lời chào vào khung chat khách hàng.
-    // - Không gửi lời chào trùng khi gọi lại API.
-    // =========================================================
-
     @Transactional
     public ChatConversationResponse acceptConversation(
             Long staffId,
             Long conversationId
     ) {
 
-        // 1. Kiểm tra tài khoản nhân viên.
         User staff = validateEmployee(staffId);
 
-        // 2. Tìm cuộc trò chuyện.
         ChatConversation conversation =
                 chatConversationRepository.findById(conversationId)
                         .orElseThrow(() ->
@@ -682,14 +429,12 @@ public class ChatService {
                                 )
                         );
 
-        // 3. Không cho tiếp nhận cuộc trò chuyện đã đóng.
         if (conversation.getStatus() == ChatConversation.Status.CLOSED) {
             throw new RuntimeException(
                     "Cuộc trò chuyện đã kết thúc"
             );
         }
 
-        // 4. Không cho nhân viên khác tiếp nhận cuộc trò chuyện.
         if (conversation.getStaff() != null
                 && !conversation.getStaff().getId().equals(staffId)) {
             throw new RuntimeException(
@@ -697,23 +442,19 @@ public class ChatService {
             );
         }
 
-        // 5. Kiểm tra đây có phải lần đầu tiếp nhận hay không.
         boolean firstAcceptance =
                 conversation.getStatus()
                         != ChatConversation.Status.ACTIVE;
 
-        // 6. Gán nhân viên và cập nhật trạng thái.
         conversation.setStaff(staff);
         conversation.setStatus(ChatConversation.Status.ACTIVE);
 
-        // Chỉ cập nhật thời gian tiếp nhận trong lần đầu.
         if (firstAcceptance) {
             conversation.setAcceptedAt(LocalDateTime.now());
         }
 
         conversation = chatConversationRepository.save(conversation);
 
-        // 7. Gửi lời chào tự động khi nhân viên tiếp nhận lần đầu.
         if (firstAcceptance) {
 
             String staffName = staff.getFullName();
@@ -728,8 +469,6 @@ public class ChatService {
                             + ", nhân viên tư vấn của SmartSales. "
                             + "Mình có thể giúp gì cho bạn ạ?";
 
-            // Lưu lời chào với người gửi là nhân viên thật.
-            // Tin nhắn được lưu vào cơ sở dữ liệu và lấy qua getMessages().
             saveMessage(
                     conversation,
                     staff,
@@ -737,21 +476,11 @@ public class ChatService {
             );
         }
 
-        // 8. Trả thông tin cuộc trò chuyện.
         return toConversationResponse(
                 conversation,
                 staffId
         );
     }
-
-
-
-
-    // =========================================================
-    // EMPLOYEE
-    //
-    // LẤY CHI TIẾT CUỘC CHAT
-    // =========================================================
 
     @Transactional(readOnly = true)
     public ChatConversationResponse getStaffConversation(
@@ -763,7 +492,6 @@ public class ChatService {
                 staffId
         );
 
-
         ChatConversation conversation =
                 chatConversationRepository
                         .findById(
@@ -774,16 +502,6 @@ public class ChatService {
                                         "Không tìm thấy cuộc trò chuyện"
                                 )
                         );
-
-
-        // =====================================================
-        // STAFF CHỈ XEM:
-        //
-        // - Chat của chính mình
-        // - Hoặc chat WAITING
-        //
-        // CLOSED của chính nhân viên vẫn xem được.
-        // =====================================================
 
         if (
                 conversation.getStaff() != null
@@ -798,25 +516,11 @@ public class ChatService {
             );
         }
 
-
         return toConversationResponse(
                 conversation,
                 staffId
         );
     }
-
-
-    // =========================================================
-    // LẤY TIN NHẮN
-    //
-    // CUSTOMER:
-    // chỉ được lấy chat của chính mình.
-    //
-    // EMPLOYEE:
-    // chỉ được lấy chat đã phân cho mình hoặc WAITING.
-    //
-    // CLOSED của nhân viên đã xử lý vẫn được phép xem.
-    // =========================================================
 
     @Transactional
     public List<ChatMessageResponse> getMessages(
@@ -835,22 +539,15 @@ public class ChatService {
                                 )
                         );
 
-
         validateConversationAccess(
                 userId,
                 conversation
         );
 
-
-        // =====================================================
-        // ĐÁNH DẤU TIN NHẮN ĐÃ ĐỌC
-        // =====================================================
-
         chatMessageRepository.markMessagesAsRead(
                 conversationId,
                 userId
         );
-
 
         List<ChatMessage> messages =
                 chatMessageRepository
@@ -858,19 +555,11 @@ public class ChatService {
                                 conversationId
                         );
 
-
         return messages
                 .stream()
                 .map(this::toMessageResponse)
                 .toList();
     }
-
-
-    // =========================================================
-    // GỬI TIN NHẮN
-    //
-    // CUSTOMER / EMPLOYEE đều sử dụng.
-    // =========================================================
 
     @Transactional
     public ChatMessageResponse sendMessage(
@@ -892,7 +581,6 @@ public class ChatService {
             );
         }
 
-
         ChatConversation conversation =
                 chatConversationRepository
                         .findById(
@@ -904,16 +592,10 @@ public class ChatService {
                                 )
                         );
 
-
         validateConversationAccess(
                 userId,
                 conversation
         );
-
-
-        // =====================================================
-        // KHÔNG CHO GỬI VÀO CHAT ĐÃ ĐÓNG
-        // =====================================================
 
         if (
                 conversation.getStatus()
@@ -924,7 +606,6 @@ public class ChatService {
                     "Cuộc trò chuyện đã kết thúc"
             );
         }
-
 
         User sender =
                 userRepository
@@ -937,7 +618,6 @@ public class ChatService {
                                 )
                         );
 
-
         ChatMessage message =
                 saveMessage(
                         conversation,
@@ -945,16 +625,10 @@ public class ChatService {
                         request.getContent()
                 );
 
-
         return toMessageResponse(
                 message
         );
     }
-
-
-    // =========================================================
-    // LƯU MESSAGE
-    // =========================================================
 
     private ChatMessage saveMessage(
             ChatConversation conversation,
@@ -965,52 +639,37 @@ public class ChatService {
         ChatMessage message =
                 new ChatMessage();
 
-
         message.setConversation(
                 conversation
         );
-
 
         message.setSender(
                 sender
         );
 
-
         message.setContent(
                 content.trim()
         );
 
-
         message.setSentAt(
                 LocalDateTime.now()
         );
-
 
         message =
                 chatMessageRepository.save(
                         message
                 );
 
-
         conversation.setLastMessageAt(
                 message.getSentAt()
         );
-
 
         chatConversationRepository.save(
                 conversation
         );
 
-
         return message;
     }
-
-
-    // =========================================================
-    // ĐÓNG CUỘC TRÒ CHUYỆN
-    //
-    // CUSTOMER hoặc EMPLOYEE đều có thể đóng.
-    // =========================================================
 
     @Transactional
     public ChatConversationResponse closeConversation(
@@ -1029,43 +688,25 @@ public class ChatService {
                                 )
                         );
 
-
         validateConversationAccess(
                 userId,
                 conversation
         );
 
-
         conversation.setStatus(
                 ChatConversation.Status.CLOSED
         );
-
 
         conversation =
                 chatConversationRepository.save(
                         conversation
                 );
 
-
         return toConversationResponse(
                 conversation,
                 userId
         );
     }
-
-
-    // =========================================================
-    // STAFF HEARTBEAT
-    //
-    // StaffLayout sẽ gọi API này định kỳ.
-    //
-    // Chỉ cần gọi hàm này:
-    //
-    // lastSeenAt = NOW
-    //
-    // Sau 30 giây không heartbeat:
-    // nhân viên được coi là OFFLINE.
-    // =========================================================
 
     @Transactional
     public void updateStaffPresence(
@@ -1077,7 +718,6 @@ public class ChatService {
                         staffId
                 );
 
-
         StaffChatPresence presence =
                 staffChatPresenceRepository
                         .findByStaffId(
@@ -1085,33 +725,24 @@ public class ChatService {
                         )
                         .orElse(null);
 
-
         if (presence == null) {
 
             presence =
                     new StaffChatPresence();
-
 
             presence.setStaff(
                     staff
             );
         }
 
-
         presence.setLastSeenAt(
                 LocalDateTime.now()
         );
-
 
         staffChatPresenceRepository.save(
                 presence
         );
     }
-
-
-    // =========================================================
-    // VALIDATE EMPLOYEE
-    // =========================================================
 
     private User validateEmployee(
             Long staffId
@@ -1128,11 +759,6 @@ public class ChatService {
                                 )
                         );
 
-
-        // =====================================================
-        // ROLE
-        // =====================================================
-
         if (
                 staff.getRole() == null
                         || staff.getRole().getName() == null
@@ -1146,11 +772,6 @@ public class ChatService {
             );
         }
 
-
-        // =====================================================
-        // STATUS
-        // =====================================================
-
         if (
                 staff.getStatus()
                         != User.Status.ACTIVE
@@ -1161,14 +782,8 @@ public class ChatService {
             );
         }
 
-
         return staff;
     }
-
-
-    // =========================================================
-    // KIỂM TRA QUYỀN TRUY CẬP CONVERSATION
-    // =========================================================
 
     private void validateConversationAccess(
             Long userId,
@@ -1186,16 +801,10 @@ public class ChatService {
                                 )
                         );
 
-
         String roleName =
                 user.getRole() != null
                         ? user.getRole().getName()
                         : null;
-
-
-        // =====================================================
-        // CUSTOMER
-        // =====================================================
 
         if (
                 roleName != null
@@ -1221,14 +830,8 @@ public class ChatService {
                 );
             }
 
-
             return;
         }
-
-
-        // =====================================================
-        // EMPLOYEE
-        // =====================================================
 
         if (
                 roleName != null
@@ -1250,24 +853,13 @@ public class ChatService {
                 );
             }
 
-
             return;
         }
-
-
-        // =====================================================
-        // ROLE KHÁC
-        // =====================================================
 
         throw new RuntimeException(
                 "Tài khoản không có quyền sử dụng chức năng chat"
         );
     }
-
-
-    // =========================================================
-    // CONVERSATION -> RESPONSE
-    // =========================================================
 
     private ChatConversationResponse toConversationResponse(
             ChatConversation conversation,
@@ -1277,15 +869,9 @@ public class ChatService {
         ChatConversationResponse response =
                 new ChatConversationResponse();
 
-
         response.setId(
                 conversation.getId()
         );
-
-
-        // =====================================================
-        // CUSTOMER
-        // =====================================================
 
         if (
                 conversation.getCustomer() != null
@@ -1294,11 +880,9 @@ public class ChatService {
             Customer customer =
                     conversation.getCustomer();
 
-
             response.setCustomerId(
                     customer.getId()
             );
-
 
             if (
                     customer.getUser() != null
@@ -1312,11 +896,6 @@ public class ChatService {
             }
         }
 
-
-        // =====================================================
-        // STAFF
-        // =====================================================
-
         if (
                 conversation.getStaff() != null
         ) {
@@ -1324,21 +903,14 @@ public class ChatService {
             User staff =
                     conversation.getStaff();
 
-
             response.setStaffId(
                     staff.getId()
             );
-
 
             response.setStaffName(
                     staff.getFullName()
             );
         }
-
-
-        // =====================================================
-        // PRODUCT
-        // =====================================================
 
         if (
                 conversation.getProduct() != null
@@ -1347,21 +919,14 @@ public class ChatService {
             Product product =
                     conversation.getProduct();
 
-
             response.setProductId(
                     product.getId()
             );
-
 
             response.setProductName(
                     product.getName()
             );
         }
-
-
-        // =====================================================
-        // STATUS
-        // =====================================================
 
         response.setStatus(
                 conversation.getStatus() != null
@@ -1371,33 +936,22 @@ public class ChatService {
                         : null
         );
 
-
         response.setRequestedAt(
                 conversation.getRequestedAt()
         );
-
 
         response.setAcceptedAt(
                 conversation.getAcceptedAt()
         );
 
-
         response.setLastMessageAt(
                 conversation.getLastMessageAt()
         );
-
-
-        // =====================================================
-        // UNREAD COUNT
-        //
-        // Chỉ tính tin nhắn của phía đối diện.
-        // =====================================================
 
         List<Long> conversationIds =
                 List.of(
                         conversation.getId()
                 );
-
 
         long unread =
                 chatMessageRepository
@@ -1406,19 +960,12 @@ public class ChatService {
                                 currentUserId
                         );
 
-
         response.setUnreadCount(
                 unread
         );
 
-
         return response;
     }
-
-
-    // =========================================================
-    // MESSAGE -> RESPONSE
-    // =========================================================
 
     private ChatMessageResponse toMessageResponse(
             ChatMessage message
@@ -1427,11 +974,9 @@ public class ChatService {
         ChatMessageResponse response =
                 new ChatMessageResponse();
 
-
         response.setId(
                 message.getId()
         );
-
 
         if (
                 message.getConversation() != null
@@ -1444,7 +989,6 @@ public class ChatService {
             );
         }
 
-
         if (
                 message.getSender() != null
         ) {
@@ -1455,7 +999,6 @@ public class ChatService {
                             .getId()
             );
 
-
             response.setSenderName(
                     message
                             .getSender()
@@ -1463,21 +1006,17 @@ public class ChatService {
             );
         }
 
-
         response.setContent(
                 message.getContent()
         );
-
 
         response.setSentAt(
                 message.getSentAt()
         );
 
-
         response.setReadAt(
                 message.getReadAt()
         );
-
 
         return response;
     }

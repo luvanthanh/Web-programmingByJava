@@ -35,11 +35,6 @@ public class JwtAuthenticationFilter
         this.userRepository = userRepository;
     }
 
-
-    // =========================================================
-    // JWT FILTER
-    // =========================================================
-
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -47,18 +42,8 @@ public class JwtAuthenticationFilter
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-
-        // =====================================================
-        // 1. LẤY AUTHORIZATION HEADER
-        // =====================================================
-
         String authHeader =
                 request.getHeader("Authorization");
-
-
-        // =====================================================
-        // 2. KHÔNG CÓ TOKEN
-        // =====================================================
 
         if (
                 authHeader == null ||
@@ -73,21 +58,10 @@ public class JwtAuthenticationFilter
             return;
         }
 
-
-        // =====================================================
-        // 3. LẤY TOKEN
-        // =====================================================
-
         String token =
                 authHeader.substring(7);
 
-
         try {
-
-
-            // =================================================
-            // 4. KIỂM TRA TOKEN
-            // =================================================
 
             if (
                     !jwtService.isTokenValid(token)
@@ -103,18 +77,8 @@ public class JwtAuthenticationFilter
                 return;
             }
 
-
-            // =================================================
-            // 5. LẤY EMAIL / USERNAME TỪ JWT
-            // =================================================
-
             String usernameOrEmail =
                     jwtService.extractUsername(token);
-
-
-            // =================================================
-            // 6. CHỈ XÁC THỰC KHI CHƯA CÓ AUTHENTICATION
-            // =================================================
 
             if (
                     usernameOrEmail != null
@@ -124,15 +88,6 @@ public class JwtAuthenticationFilter
                                     .getAuthentication()
                                     == null
             ) {
-
-
-                // =================================================
-                // 7. TÌM USER
-                //
-                // JWT hiện tại dùng EMAIL làm subject.
-                //
-                // Nhưng vẫn hỗ trợ username cũ.
-                // =================================================
 
                 User user =
                         userRepository
@@ -146,11 +101,6 @@ public class JwtAuthenticationFilter
                                                 )
                                                 .orElse(null)
                                 );
-
-
-                // =================================================
-                // 8. KHÔNG TÌM THẤY USER
-                // =================================================
 
                 if (user == null) {
 
@@ -184,11 +134,6 @@ public class JwtAuthenticationFilter
                     return;
                 }
 
-
-                // =================================================
-                // 9. KIỂM TRA TÀI KHOẢN BỊ KHÓA
-                // =================================================
-
                 if (
                         user.getStatus()
                                 == User.Status.LOCKED
@@ -218,11 +163,6 @@ public class JwtAuthenticationFilter
 
                     return;
                 }
-
-
-                // =================================================
-                // 10. KIỂM TRA ROLE
-                // =================================================
 
                 if (
                         user.getRole() == null
@@ -262,11 +202,6 @@ public class JwtAuthenticationFilter
                     return;
                 }
 
-
-                // =================================================
-                // 11. CHUẨN HÓA ROLE
-                // =================================================
-
                 String roleName =
                         user.getRole()
                                 .getName()
@@ -275,26 +210,10 @@ public class JwtAuthenticationFilter
                                         Locale.ROOT
                                 );
 
-
-                // =================================================
-                // 12. TẠO AUTHORITY
-                //
-                // hasRole("CUSTOMER")
-                //
-                // yêu cầu:
-                //
-                // ROLE_CUSTOMER
-                // =================================================
-
                 SimpleGrantedAuthority authority =
                         new SimpleGrantedAuthority(
                                 "ROLE_" + roleName
                         );
-
-
-                // =================================================
-                // 13. TẠO AUTHENTICATION
-                // =================================================
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
@@ -305,26 +224,11 @@ public class JwtAuthenticationFilter
                                 )
                         );
 
-
-                // =================================================
-                // 14. LƯU AUTHENTICATION
-                // =================================================
-
                 SecurityContextHolder
                         .getContext()
                         .setAuthentication(
                                 authentication
                         );
-
-
-                // =================================================
-                // 15. DEBUG
-                //
-                // Có thể nhìn Console Backend để xác nhận:
-                //
-                // CUSTOMER
-                // ROLE_CUSTOMER
-                // =================================================
 
                 System.out.println(
                         "========== JWT AUTH =========="
@@ -362,16 +266,9 @@ public class JwtAuthenticationFilter
                 );
             }
 
-
         } catch (Exception e) {
 
-
-            // =====================================================
-            // JWT CÓ LỖI
-            // =====================================================
-
             SecurityContextHolder.clearContext();
-
 
             System.err.println(
                     "========== JWT AUTHENTICATION ERROR =========="
@@ -400,11 +297,6 @@ public class JwtAuthenticationFilter
                     "==============================================="
             );
         }
-
-
-        // =====================================================
-        // 16. CHO REQUEST ĐI TIẾP
-        // =====================================================
 
         filterChain.doFilter(
                 request,

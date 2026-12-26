@@ -26,11 +26,6 @@ public class PromotionController {
 
     private final ProductRepository productRepository;
 
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
     public PromotionController(
             PromotionService promotionService,
             ProductRepository productRepository
@@ -38,14 +33,6 @@ public class PromotionController {
         this.promotionService = promotionService;
         this.productRepository = productRepository;
     }
-
-
-    // =====================================================
-    // =====================================================
-    // ADMIN - LẤY DANH SÁCH KHUYẾN MẠI
-    // =====================================================
-    // GET /api/promotions
-    // =====================================================
 
     @GetMapping
     public ResponseEntity<?> getAllPromotions() {
@@ -58,7 +45,6 @@ public class PromotionController {
             List<Map<String, Object>> result =
                     new ArrayList<>();
 
-
             for (Promotion promotion : promotions) {
 
                 Map<String, Object> item =
@@ -68,7 +54,6 @@ public class PromotionController {
 
                 result.add(item);
             }
-
 
             return ResponseEntity.ok(result);
 
@@ -85,14 +70,6 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // ADMIN - LẤY CHI TIẾT KHUYẾN MẠI
-    // =====================================================
-    // GET /api/promotions/{id}
-    // =====================================================
-
     @GetMapping("/{id}")
     public ResponseEntity<?> getPromotionById(
             @PathVariable Long id
@@ -103,7 +80,6 @@ public class PromotionController {
             Promotion promotion =
                     promotionService
                             .getPromotionById(id);
-
 
             return ResponseEntity.ok(
                     buildPromotionResponse(
@@ -124,24 +100,12 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // ADMIN - TẠO KHUYẾN MẠI
-    // =====================================================
-    // POST /api/promotions
-    // =====================================================
-
     @PostMapping
     public ResponseEntity<?> createPromotion(
             @RequestBody PromotionAdminRequest request
     ) {
 
         try {
-
-            // -------------------------------------------------
-            // KIỂM TRA REQUEST
-            // -------------------------------------------------
 
             if (request == null) {
 
@@ -150,18 +114,8 @@ public class PromotionController {
                 );
             }
 
-
-            // -------------------------------------------------
-            // TẠO ENTITY
-            // -------------------------------------------------
-
             Promotion promotion =
                     request.toPromotion();
-
-
-            // -------------------------------------------------
-            // GỌI SERVICE
-            // -------------------------------------------------
 
             Promotion savedPromotion =
                     promotionService.createPromotion(
@@ -169,11 +123,6 @@ public class PromotionController {
                             request.getCategoryIds(),
                             request.getProductIds()
                     );
-
-
-            // -------------------------------------------------
-            // RESPONSE
-            // -------------------------------------------------
 
             return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -196,14 +145,6 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // ADMIN - CẬP NHẬT KHUYẾN MẠI
-    // =====================================================
-    // PUT /api/promotions/{id}
-    // =====================================================
-
     @PutMapping("/{id}")
     public ResponseEntity<?> updatePromotion(
             @PathVariable Long id,
@@ -212,10 +153,6 @@ public class PromotionController {
 
         try {
 
-            // -------------------------------------------------
-            // KIỂM TRA REQUEST
-            // -------------------------------------------------
-
             if (request == null) {
 
                 throw new RuntimeException(
@@ -223,18 +160,8 @@ public class PromotionController {
                 );
             }
 
-
-            // -------------------------------------------------
-            // ENTITY
-            // -------------------------------------------------
-
             Promotion promotion =
                     request.toPromotion();
-
-
-            // -------------------------------------------------
-            // UPDATE
-            // -------------------------------------------------
 
             Promotion updatedPromotion =
                     promotionService.updatePromotion(
@@ -243,11 +170,6 @@ public class PromotionController {
                             request.getCategoryIds(),
                             request.getProductIds()
                     );
-
-
-            // -------------------------------------------------
-            // RESPONSE
-            // -------------------------------------------------
 
             return ResponseEntity.ok(
                     buildPromotionResponse(
@@ -268,14 +190,6 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // ADMIN - XÓA KHUYẾN MẠI
-    // =====================================================
-    // DELETE /api/promotions/{id}
-    // =====================================================
-
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deletePromotion(
             @PathVariable Long id
@@ -284,7 +198,6 @@ public class PromotionController {
         try {
 
             promotionService.deletePromotion(id);
-
 
             return ResponseEntity.ok(
                     Map.of(
@@ -306,20 +219,6 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // CHECKOUT - VALIDATE KHUYẾN MẠI
-    // =====================================================
-    //
-    // API này là API CŨ ĐANG ĐƯỢC CHECKOUT SỬ DỤNG.
-    //
-    // KHÔNG XÓA.
-    //
-    // POST /api/promotions/validate
-    //
-    // =====================================================
-
     @PostMapping("/validate")
     public ResponseEntity<?> validatePromotion(
             @RequestBody PromotionValidateRequest request
@@ -327,17 +226,12 @@ public class PromotionController {
 
         try {
 
-            // -------------------------------------------------
-            // KIỂM TRA REQUEST
-            // -------------------------------------------------
-
             if (request == null) {
 
                 throw new RuntimeException(
                         "Dữ liệu không hợp lệ"
                 );
             }
-
 
             if (request.getCode() == null
                     || request.getCode()
@@ -349,14 +243,12 @@ public class PromotionController {
                 );
             }
 
-
             if (request.getCustomerId() == null) {
 
                 throw new RuntimeException(
                         "Không xác định được khách hàng"
                 );
             }
-
 
             if (request.getItems() == null
                     || request.getItems().isEmpty()) {
@@ -366,16 +258,10 @@ public class PromotionController {
                 );
             }
 
-
-            // -------------------------------------------------
-            // TÌM PROMOTION
-            // -------------------------------------------------
-
             Promotion promotion =
                     promotionService.findByCode(
                             request.getCode()
                     );
-
 
             if (promotion == null) {
 
@@ -384,28 +270,11 @@ public class PromotionController {
                 );
             }
 
-
-            // -------------------------------------------------
-            // TÍNH LẠI GIÁ TRỊ ĐƠN HÀNG
-            // -------------------------------------------------
-            //
-            // KHÔNG tin orderAmount từ frontend.
-            //
-            // Giá sản phẩm lấy trực tiếp từ DB.
-            //
-            // -------------------------------------------------
-
             BigDecimal actualOrderAmount =
                     BigDecimal.ZERO;
 
-
             BigDecimal eligiblePromotionAmount =
                     BigDecimal.ZERO;
-
-
-            // -------------------------------------------------
-            // DUYỆT TỪNG SẢN PHẨM
-            // -------------------------------------------------
 
             for (PromotionItemRequest item :
                     request.getItems()) {
@@ -417,7 +286,6 @@ public class PromotionController {
                     );
                 }
 
-
                 if (item.getQuantity() == null
                         || item.getQuantity() <= 0) {
 
@@ -425,11 +293,6 @@ public class PromotionController {
                             "Số lượng sản phẩm không hợp lệ"
                     );
                 }
-
-
-                // -------------------------------------------------
-                // LẤY PRODUCT TỪ DB
-                // -------------------------------------------------
 
                 Product product =
                         productRepository
@@ -443,11 +306,6 @@ public class PromotionController {
                                         )
                                 );
 
-
-                // -------------------------------------------------
-                // SẢN PHẨM PHẢI ACTIVE
-                // -------------------------------------------------
-
                 if (product.getStatus()
                         != Product.Status.ACTIVE) {
 
@@ -458,11 +316,6 @@ public class PromotionController {
                     );
                 }
 
-
-                // -------------------------------------------------
-                // GIÁ LẤY TỪ DATABASE
-                // -------------------------------------------------
-
                 BigDecimal subtotal =
                         product.getPrice()
                                 .multiply(
@@ -471,20 +324,10 @@ public class PromotionController {
                                         )
                                 );
 
-
-                // -------------------------------------------------
-                // TỔNG ĐƠN HÀNG THỰC TẾ
-                // -------------------------------------------------
-
                 actualOrderAmount =
                         actualOrderAmount.add(
                                 subtotal
                         );
-
-
-                // -------------------------------------------------
-                // CATEGORY ID
-                // -------------------------------------------------
 
                 Long categoryId = null;
 
@@ -494,11 +337,6 @@ public class PromotionController {
                             product.getCategory().getId();
                 }
 
-
-                // -------------------------------------------------
-                // KIỂM TRA SẢN PHẨM ĐƯỢC ÁP DỤNG
-                // -------------------------------------------------
-
                 boolean eligible =
                         promotionService
                                 .isPromotionApplicableToProduct(
@@ -506,7 +344,6 @@ public class PromotionController {
                                         product.getId(),
                                         categoryId
                                 );
-
 
                 if (eligible) {
 
@@ -517,11 +354,6 @@ public class PromotionController {
                 }
             }
 
-
-            // -------------------------------------------------
-            // KIỂM TRA TỔNG
-            // -------------------------------------------------
-
             if (actualOrderAmount
                     .compareTo(BigDecimal.ZERO) <= 0) {
 
@@ -529,11 +361,6 @@ public class PromotionController {
                         "Giá trị đơn hàng không hợp lệ"
                 );
             }
-
-
-            // -------------------------------------------------
-            // PHẢI CÓ SẢN PHẨM ĐƯỢC ÁP DỤNG
-            // -------------------------------------------------
 
             if (eligiblePromotionAmount
                     .compareTo(BigDecimal.ZERO) <= 0) {
@@ -543,11 +370,6 @@ public class PromotionController {
                 );
             }
 
-
-            // -------------------------------------------------
-            // VALIDATE PROMOTION
-            // -------------------------------------------------
-
             Promotion validPromotion =
                     promotionService.validatePromotion(
                             promotion.getCode(),
@@ -555,21 +377,11 @@ public class PromotionController {
                             request.getCustomerId()
                     );
 
-
-            // -------------------------------------------------
-            // TÍNH GIẢM
-            // -------------------------------------------------
-
             BigDecimal discountAmount =
                     promotionService.calculateDiscount(
                             validPromotion,
                             eligiblePromotionAmount
                     );
-
-
-            // -------------------------------------------------
-            // TÍNH TỔNG CUỐI
-            // -------------------------------------------------
 
             BigDecimal finalAmount =
                     promotionService.calculateFinalAmount(
@@ -577,14 +389,8 @@ public class PromotionController {
                             discountAmount
                     );
 
-
-            // -------------------------------------------------
-            // RESPONSE
-            // -------------------------------------------------
-
             Map<String, Object> response =
                     new HashMap<>();
-
 
             response.put(
                     "valid",
@@ -636,7 +442,6 @@ public class PromotionController {
                     finalAmount
             );
 
-
             return ResponseEntity.ok(
                     response
             );
@@ -656,20 +461,12 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // TẠO RESPONSE CHO ADMIN
-    // =====================================================
-    // =====================================================
-
     private Map<String, Object> buildPromotionResponse(
             Promotion promotion
     ) {
 
         Map<String, Object> response =
                 new HashMap<>();
-
 
         response.put(
                 "id",
@@ -736,11 +533,6 @@ public class PromotionController {
                 promotion.getScopeType()
         );
 
-
-        // -------------------------------------------------
-        // CATEGORY IDS
-        // -------------------------------------------------
-
         response.put(
                 "categoryIds",
                 promotionService
@@ -749,11 +541,6 @@ public class PromotionController {
                         )
         );
 
-
-        // -------------------------------------------------
-        // PRODUCT IDS
-        // -------------------------------------------------
-
         response.put(
                 "productIds",
                 promotionService
@@ -761,7 +548,6 @@ public class PromotionController {
                                 promotion.getId()
                         )
         );
-
 
         response.put(
                 "createdAt",
@@ -773,16 +559,8 @@ public class PromotionController {
                 promotion.getUpdatedAt()
         );
 
-
         return response;
     }
-
-
-    // =====================================================
-    // =====================================================
-    // DTO - ADMIN PROMOTION REQUEST
-    // =====================================================
-    // =====================================================
 
     public static class PromotionAdminRequest {
 
@@ -812,16 +590,10 @@ public class PromotionController {
 
         private List<Long> productIds;
 
-
-        // =================================================
-        // CHUYỂN DTO -> ENTITY
-        // =================================================
-
         public Promotion toPromotion() {
 
             Promotion promotion =
                     new Promotion();
-
 
             promotion.setName(
                     name
@@ -867,14 +639,8 @@ public class PromotionController {
                     scopeType
             );
 
-
             return promotion;
         }
-
-
-        // =================================================
-        // GETTERS / SETTERS
-        // =================================================
 
         public String getName() {
             return name;
@@ -884,7 +650,6 @@ public class PromotionController {
             this.name = name;
         }
 
-
         public String getCode() {
             return code;
         }
@@ -893,7 +658,6 @@ public class PromotionController {
             this.code = code;
         }
 
-
         public String getDiscountType() {
             return discountType;
         }
@@ -901,7 +665,6 @@ public class PromotionController {
         public void setDiscountType(String discountType) {
             this.discountType = discountType;
         }
-
 
         public BigDecimal getDiscountValue() {
             return discountValue;
@@ -914,7 +677,6 @@ public class PromotionController {
                     discountValue;
         }
 
-
         public BigDecimal getMaxDiscount() {
             return maxDiscount;
         }
@@ -925,7 +687,6 @@ public class PromotionController {
             this.maxDiscount =
                     maxDiscount;
         }
-
 
         public BigDecimal getMinOrderAmount() {
             return minOrderAmount;
@@ -938,7 +699,6 @@ public class PromotionController {
                     minOrderAmount;
         }
 
-
         public Integer getUsageLimit() {
             return usageLimit;
         }
@@ -949,7 +709,6 @@ public class PromotionController {
             this.usageLimit =
                     usageLimit;
         }
-
 
         public LocalDateTime getStartDate() {
             return startDate;
@@ -962,7 +721,6 @@ public class PromotionController {
                     startDate;
         }
 
-
         public LocalDateTime getEndDate() {
             return endDate;
         }
@@ -973,7 +731,6 @@ public class PromotionController {
             this.endDate =
                     endDate;
         }
-
 
         public String getStatus() {
             return status;
@@ -986,7 +743,6 @@ public class PromotionController {
                     status;
         }
 
-
         public String getScopeType() {
             return scopeType;
         }
@@ -998,7 +754,6 @@ public class PromotionController {
                     scopeType;
         }
 
-
         public List<Long> getCategoryIds() {
             return categoryIds;
         }
@@ -1009,7 +764,6 @@ public class PromotionController {
             this.categoryIds =
                     categoryIds;
         }
-
 
         public List<Long> getProductIds() {
             return productIds;
@@ -1023,13 +777,6 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // =====================================================
-    // DTO - VALIDATE PROMOTION
-    // =====================================================
-    // =====================================================
-
     public static class PromotionValidateRequest {
 
         private String code;
@@ -1039,7 +786,6 @@ public class PromotionController {
         private Long customerId;
 
         private List<PromotionItemRequest> items;
-
 
         public String getCode() {
             return code;
@@ -1052,7 +798,6 @@ public class PromotionController {
                     code;
         }
 
-
         public BigDecimal getOrderAmount() {
             return orderAmount;
         }
@@ -1064,7 +809,6 @@ public class PromotionController {
                     orderAmount;
         }
 
-
         public Long getCustomerId() {
             return customerId;
         }
@@ -1075,7 +819,6 @@ public class PromotionController {
             this.customerId =
                     customerId;
         }
-
 
         public List<PromotionItemRequest> getItems() {
             return items;
@@ -1089,17 +832,11 @@ public class PromotionController {
         }
     }
 
-
-    // =====================================================
-    // DTO - PRODUCT TRONG PROMOTION
-    // =====================================================
-
     public static class PromotionItemRequest {
 
         private Long productId;
 
         private Integer quantity;
-
 
         public Long getProductId() {
             return productId;
@@ -1111,7 +848,6 @@ public class PromotionController {
             this.productId =
                     productId;
         }
-
 
         public Integer getQuantity() {
             return quantity;

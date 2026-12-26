@@ -10,10 +10,8 @@ public class UpdateShippingRequest {
 
     private String shippingNote;
 
-
     public UpdateShippingRequest() {
     }
-
 
     public String getShippingName() {
         return shippingName;
@@ -23,7 +21,6 @@ public class UpdateShippingRequest {
         this.shippingName = shippingName;
     }
 
-
     public String getShippingPhone() {
         return shippingPhone;
     }
@@ -32,7 +29,6 @@ public class UpdateShippingRequest {
         this.shippingPhone = shippingPhone;
     }
 
-
     public String getShippingAddress() {
         return shippingAddress;
     }
@@ -40,7 +36,6 @@ public class UpdateShippingRequest {
     public void setShippingAddress(String shippingAddress) {
         this.shippingAddress = shippingAddress;
     }
-
 
     public String getShippingNote() {
         return shippingNote;

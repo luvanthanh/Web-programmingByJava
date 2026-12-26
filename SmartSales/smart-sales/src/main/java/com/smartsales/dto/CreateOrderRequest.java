@@ -14,17 +14,9 @@ public class CreateOrderRequest {
 
     private String shippingNote;
 
-// =====================================================
-// MÃ KHUYẾN MẠI
-// =====================================================
     private String promotionCode;
     public CreateOrderRequest() {
     }
-
-
-    // =====================================================
-    // ITEMS
-    // =====================================================
 
     public List<OrderItemRequest> getItems() {
         return items;
@@ -34,11 +26,6 @@ public class CreateOrderRequest {
         this.items = items;
     }
 
-
-    // =====================================================
-    // SHIPPING
-    // =====================================================
-
     public String getShippingName() {
         return shippingName;
     }
@@ -46,7 +33,6 @@ public class CreateOrderRequest {
     public void setShippingName(String shippingName) {
         this.shippingName = shippingName;
     }
-
 
     public String getShippingPhone() {
         return shippingPhone;
@@ -56,7 +42,6 @@ public class CreateOrderRequest {
         this.shippingPhone = shippingPhone;
     }
 
-
     public String getShippingAddress() {
         return shippingAddress;
     }
@@ -64,7 +49,6 @@ public class CreateOrderRequest {
     public void setShippingAddress(String shippingAddress) {
         this.shippingAddress = shippingAddress;
     }
-
 
     public String getShippingNote() {
         return shippingNote;
@@ -74,21 +58,14 @@ public class CreateOrderRequest {
         this.shippingNote = shippingNote;
     }
 
-
-    // =====================================================
-    // ORDER ITEM
-    // =====================================================
-
     public static class OrderItemRequest {
 
         private Long productId;
 
         private Integer quantity;
 
-
         public OrderItemRequest() {
         }
-
 
         public Long getProductId() {
             return productId;
@@ -98,7 +75,6 @@ public class CreateOrderRequest {
             this.productId = productId;
         }
 
-
         public Integer getQuantity() {
             return quantity;
         }
@@ -107,10 +83,6 @@ public class CreateOrderRequest {
             this.quantity = quantity;
         }
     }
-
-    // =====================================================
-// GETTER / SETTER - PROMOTION CODE
-// =====================================================
 
     public String getPromotionCode() {
         return promotionCode;

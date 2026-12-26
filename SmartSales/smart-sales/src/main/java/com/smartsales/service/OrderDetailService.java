@@ -29,10 +29,8 @@ public class OrderDetailService {
         this.productRepository = productRepository;
     }
 
-    // CREATE
     public OrderDetail createOrderDetail(OrderDetail orderDetail) {
 
-        // 1. Kiểm tra số lượng
         if (orderDetail.getQuantity() == null ||
                 orderDetail.getQuantity() <= 0) {
 
@@ -41,7 +39,6 @@ public class OrderDetailService {
             );
         }
 
-        // 2. Kiểm tra Order có tồn tại không
         orderRepository.findById(
                 orderDetail.getOrder().getId()
         ).orElseThrow(() ->
@@ -51,7 +48,6 @@ public class OrderDetailService {
                 )
         );
 
-        // 3. Kiểm tra Product có tồn tại không
         Product product = productRepository.findById(
                 orderDetail.getProduct().getId()
         ).orElseThrow(() ->
@@ -61,7 +57,6 @@ public class OrderDetailService {
                 )
         );
 
-        // 4. Kiểm tra Product có đang ACTIVE không
         if (product.getStatus() != Product.Status.ACTIVE) {
 
             throw new RuntimeException(
@@ -69,7 +64,6 @@ public class OrderDetailService {
             );
         }
 
-        // 5. Kiểm tra tồn kho
         if (product.getQuantity() < orderDetail.getQuantity()) {
 
             throw new RuntimeException(
@@ -79,20 +73,16 @@ public class OrderDetailService {
             );
         }
 
-        // 6. Trừ số lượng tồn kho
         product.setQuantity(
                 product.getQuantity() - orderDetail.getQuantity()
         );
 
         productRepository.save(product);
 
-        // 5. Lấy giá từ Product trong database
         BigDecimal unitPrice = product.getPrice();
 
-        // 6. Gán giá cho OrderDetail
         orderDetail.setUnitPrice(unitPrice);
 
-        // 7. Tính subtotal
         BigDecimal subtotal =
                 unitPrice.multiply(
                         BigDecimal.valueOf(
@@ -102,24 +92,21 @@ public class OrderDetailService {
 
         orderDetail.setSubtotal(subtotal);
 
-        // 8. Lưu OrderDetail
         OrderDetail savedOrderDetail =
                 orderDetailRepository.save(orderDetail);
 
-        // 9. Cập nhật tổng tiền Order
         updateOrderTotal(
                 orderDetail.getOrder().getId()
         );
 
         return savedOrderDetail;
     }
-    // READ ALL
+
     public List<OrderDetail> getAllOrderDetails() {
 
         return orderDetailRepository.findAll();
     }
 
-    // READ BY ID
     public OrderDetail getOrderDetailById(Long id) {
 
         return orderDetailRepository.findById(id)
@@ -129,19 +116,17 @@ public class OrderDetailService {
                         )
                 );
     }
-    // READ BY ORDER ID
+
     public List<OrderDetail> getOrderDetailsByOrderId(Long orderId) {
 
         return orderDetailRepository.findByOrderId(orderId);
     }
 
-    // UPDATE
     @Transactional
     public OrderDetail updateOrderDetail(
             Long id,
             OrderDetail orderDetail) {
 
-        // 1. Tìm OrderDetail hiện tại
         OrderDetail existingOrderDetail =
                 orderDetailRepository.findById(id)
                         .orElseThrow(() ->
@@ -150,7 +135,6 @@ public class OrderDetailService {
                                 )
                         );
 
-        // 2. Kiểm tra quantity mới
         if (orderDetail.getQuantity() == null ||
                 orderDetail.getQuantity() <= 0) {
 
@@ -159,11 +143,9 @@ public class OrderDetailService {
             );
         }
 
-        // 3. Lưu ID Order cũ TRƯỚC khi thay đổi
         Long oldOrderId =
                 existingOrderDetail.getOrder().getId();
 
-        // 4. Lấy Order mới
         Order order = orderRepository.findById(
                 orderDetail.getOrder().getId()
         ).orElseThrow(() ->
@@ -173,7 +155,6 @@ public class OrderDetailService {
                 )
         );
 
-        // 5. Lấy Product mới
         Product newProduct = productRepository.findById(
                 orderDetail.getProduct().getId()
         ).orElseThrow(() ->
@@ -183,7 +164,6 @@ public class OrderDetailService {
                 )
         );
 
-        // 6. Kiểm tra Product ACTIVE
         if (newProduct.getStatus() != Product.Status.ACTIVE) {
 
             throw new RuntimeException(
@@ -191,27 +171,20 @@ public class OrderDetailService {
             );
         }
 
-        // 7. Product cũ
         Product oldProduct =
                 existingOrderDetail.getProduct();
 
-        // 8. Quantity cũ và mới
         int oldQuantity =
                 existingOrderDetail.getQuantity();
 
         int newQuantity =
                 orderDetail.getQuantity();
 
-        // ==================================================
-        // KHÔNG ĐỔI PRODUCT
-        // ==================================================
-
         if (oldProduct.getId().equals(newProduct.getId())) {
 
             int difference =
                     newQuantity - oldQuantity;
 
-            // Tăng số lượng
             if (difference > 0) {
 
                 if (newProduct.getQuantity() < difference) {
@@ -228,7 +201,6 @@ public class OrderDetailService {
                 );
             }
 
-            // Giảm số lượng
             else if (difference < 0) {
 
                 newProduct.setQuantity(
@@ -239,20 +211,14 @@ public class OrderDetailService {
             productRepository.save(newProduct);
         }
 
-        // ==================================================
-        // ĐỔI PRODUCT
-        // ==================================================
-
         else {
 
-            // Trả Product cũ về kho
             oldProduct.setQuantity(
                     oldProduct.getQuantity() + oldQuantity
             );
 
             productRepository.save(oldProduct);
 
-            // Kiểm tra Product mới
             if (newProduct.getQuantity() < newQuantity) {
 
                 throw new RuntimeException(
@@ -262,7 +228,6 @@ public class OrderDetailService {
                 );
             }
 
-            // Trừ Product mới
             newProduct.setQuantity(
                     newProduct.getQuantity() - newQuantity
             );
@@ -270,17 +235,14 @@ public class OrderDetailService {
             productRepository.save(newProduct);
         }
 
-        // 9. Lấy giá từ database
         BigDecimal unitPrice =
                 newProduct.getPrice();
 
-        // 10. Cập nhật OrderDetail
         existingOrderDetail.setOrder(order);
         existingOrderDetail.setProduct(newProduct);
         existingOrderDetail.setQuantity(newQuantity);
         existingOrderDetail.setUnitPrice(unitPrice);
 
-        // 11. Tính subtotal
         BigDecimal subtotal =
                 unitPrice.multiply(
                         BigDecimal.valueOf(newQuantity)
@@ -288,14 +250,11 @@ public class OrderDetailService {
 
         existingOrderDetail.setSubtotal(subtotal);
 
-        // 12. Lưu OrderDetail
         OrderDetail savedOrderDetail =
                 orderDetailRepository.save(existingOrderDetail);
 
-        // 13. Cập nhật tổng Order cũ
         updateOrderTotal(oldOrderId);
 
-        // 14. Nếu chuyển sang Order khác
         if (!oldOrderId.equals(order.getId())) {
             updateOrderTotal(order.getId());
         }
@@ -303,11 +262,9 @@ public class OrderDetailService {
         return savedOrderDetail;
     }
 
-    // DELETE
     @Transactional
     public void deleteOrderDetail(Long id) {
 
-        // 1. Tìm OrderDetail
         OrderDetail existingOrderDetail =
                 orderDetailRepository.findById(id)
                         .orElseThrow(() ->
@@ -316,33 +273,26 @@ public class OrderDetailService {
                                 )
                         );
 
-        // 2. Lấy Order ID
         Long orderId =
                 existingOrderDetail.getOrder().getId();
 
-        // 3. Lấy Product
         Product product =
                 existingOrderDetail.getProduct();
 
-        // 4. Lấy số lượng đang được sử dụng trong OrderDetail
         int quantity =
                 existingOrderDetail.getQuantity();
 
-        // 5. Trả số lượng về kho
         product.setQuantity(
                 product.getQuantity() + quantity
         );
 
         productRepository.save(product);
 
-        // 6. Xóa OrderDetail
         orderDetailRepository.delete(existingOrderDetail);
 
-        // 7. Cập nhật lại tổng tiền Order
         updateOrderTotal(orderId);
     }
 
-    // CẬP NHẬT TỔNG TIỀN ORDER
     private void updateOrderTotal(Long orderId) {
 
         Order order = orderRepository.findById(orderId)

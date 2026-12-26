@@ -26,10 +26,6 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-    // =========================================================
-    // LẤY THÔNG TIN TÀI KHOẢN CUSTOMER ĐANG ĐĂNG NHẬP
-    // =========================================================
-
     @GetMapping("/me")
     public ResponseEntity<CustomerProfileResponse> getMyProfile(
             Authentication authentication
@@ -42,10 +38,6 @@ public class CustomerController {
 
         return ResponseEntity.ok(profile);
     }
-
-    // =========================================================
-    // CẬP NHẬT THÔNG TIN TÀI KHOẢN CUSTOMER
-    // =========================================================
 
     @PutMapping("/me")
     public ResponseEntity<CustomerProfileResponse> updateMyProfile(
@@ -63,10 +55,6 @@ public class CustomerController {
 
         return ResponseEntity.ok(updatedProfile);
     }
-
-    // =========================================================
-    // ĐỔI MẬT KHẨU
-    // =========================================================
 
     @PutMapping("/me/password")
     public ResponseEntity<?> changeMyPassword(
@@ -88,19 +76,11 @@ public class CustomerController {
         );
     }
 
-    // =========================================================
-    // ADMIN / EMPLOYEE - LẤY DANH SÁCH CUSTOMER
-    // =========================================================
-
     @GetMapping
     public List<CustomerAdminResponse> getAllCustomers() {
 
         return customerService.getAllCustomers();
     }
-
-    // =========================================================
-    // ADMIN / EMPLOYEE - LẤY CUSTOMER THEO ID
-    // =========================================================
 
     @GetMapping("/{id}")
     public CustomerAdminResponse getCustomerById(
@@ -110,10 +90,6 @@ public class CustomerController {
         return customerService.getCustomerById(id);
     }
 
-    // =========================================================
-    // ADMIN / EMPLOYEE - TẠO CUSTOMER
-    // =========================================================
-
     @PostMapping
     public Customer createCustomer(
             @RequestBody Customer customer
@@ -121,12 +97,6 @@ public class CustomerController {
 
         return customerService.createCustomer(customer);
     }
-
-    // =========================================================
-    // ADMIN / EMPLOYEE - CẬP NHẬT CUSTOMER
-    // Không cập nhật địa chỉ
-    // Có thể cập nhật: họ tên, số điện thoại, trạng thái
-    // =========================================================
 
     @PutMapping("/{id}")
     public CustomerAdminResponse updateCustomer(
@@ -139,10 +109,6 @@ public class CustomerController {
                 request
         );
     }
-
-    // =========================================================
-    // ADMIN - XÓA CUSTOMER
-    // =========================================================
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCustomer(
@@ -157,10 +123,6 @@ public class CustomerController {
                 )
         );
     }
-
-    // =========================================================
-    // RESPONSE MESSAGE
-    // =========================================================
 
     public static class MessageResponse {
 

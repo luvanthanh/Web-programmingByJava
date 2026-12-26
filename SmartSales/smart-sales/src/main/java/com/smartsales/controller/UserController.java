@@ -16,39 +16,17 @@ public class UserController {
         this.userService = userService;
     }
 
-
-    // =====================================================
-    // GET TẤT CẢ USER
-    // GET /api/users
-    // =====================================================
-
     @GetMapping
     public List<User> getAllUsers() {
 
         return userService.getAllUsers();
     }
 
-
-    // =====================================================
-    // GET ADMIN + EMPLOYEE
-    //
-    // GET /api/users/employees
-    //
-    // Đây là API frontend sử dụng cho
-    // trang Quản lý nhân viên.
-    // =====================================================
-
     @GetMapping("/employees")
     public List<User> getEmployees() {
 
         return userService.getAllEmployees();
     }
-
-
-    // =====================================================
-    // GET USER THEO ID
-    // GET /api/users/{id}
-    // =====================================================
 
     @GetMapping("/{id}")
     public User getUserById(
@@ -57,24 +35,12 @@ public class UserController {
         return userService.getUserById(id);
     }
 
-
-    // =====================================================
-    // CREATE USER
-    // POST /api/users
-    // =====================================================
-
     @PostMapping
     public User createUser(
             @RequestBody User user) {
 
         return userService.createUser(user);
     }
-
-
-    // =====================================================
-    // UPDATE USER
-    // PUT /api/users/{id}
-    // =====================================================
 
     @PutMapping("/{id}")
     public User updateUser(
@@ -86,12 +52,6 @@ public class UserController {
                 user
         );
     }
-
-
-    // =====================================================
-    // DELETE USER
-    // DELETE /api/users/{id}
-    // =====================================================
 
     @DeleteMapping("/{id}")
     public String deleteUser(

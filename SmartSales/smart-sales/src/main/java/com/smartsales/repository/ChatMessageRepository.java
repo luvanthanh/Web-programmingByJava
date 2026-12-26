@@ -11,18 +11,10 @@ import java.util.List;
 public interface ChatMessageRepository
         extends JpaRepository<ChatMessage, Long> {
 
-    /**
-     * Lấy toàn bộ tin nhắn của một cuộc trò chuyện.
-     * Tin cũ trước, tin mới sau.
-     */
     List<ChatMessage> findByConversationIdOrderByIdAsc(
             Long conversationId
     );
 
-    /**
-     * Đánh dấu các tin nhắn của người gửi khác
-     * là đã đọc.
-     */
     @Modifying
     @Query("""
         UPDATE ChatMessage m
@@ -36,18 +28,11 @@ public interface ChatMessageRepository
             @Param("userId") Long userId
     );
 
-    /**
-     * Đếm số tin nhắn chưa đọc của một cuộc trò chuyện.
-     */
     long countByConversationIdAndSenderIdNotAndReadAtIsNull(
             Long conversationId,
             Long senderId
     );
 
-    /**
-     * Đếm số tin nhắn chưa đọc mà user nhận được
-     * trong nhiều cuộc trò chuyện.
-     */
     @Query("""
         SELECT COUNT(m)
         FROM ChatMessage m

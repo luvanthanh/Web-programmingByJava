@@ -16,25 +16,21 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    // CREATE
     @PostMapping
     public Category createCategory(@RequestBody Category category) {
         return categoryService.createCategory(category);
     }
 
-    // READ ALL
     @GetMapping
     public List<Category> getAllCategories() {
         return categoryService.getAllCategories();
     }
 
-    // READ BY ID
     @GetMapping("/{id}")
     public Category getCategoryById(@PathVariable Long id) {
         return categoryService.getCategoryById(id);
     }
 
-    // UPDATE
     @PutMapping("/{id}")
     public Category updateCategory(
             @PathVariable Long id,
@@ -43,7 +39,6 @@ public class CategoryController {
         return categoryService.updateCategory(id, category);
     }
 
-    // DELETE
     @DeleteMapping("/{id}")
     public void deleteCategory(@PathVariable Long id) {
         categoryService.deleteCategory(id);

@@ -10,7 +10,6 @@ import org.jcodec.common.io.SeekableByteChannel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,32 +25,17 @@ import java.util.UUID;
 @Transactional
 public class ReviewMediaService {
 
-    // =========================================================
-    // GIỚI HẠN REVIEW MEDIA
-    // =========================================================
-
     private static final int MAX_IMAGES = 5;
 
     private static final int MAX_VIDEOS = 1;
 
     private static final int MAX_VIDEO_DURATION_SECONDS = 30;
 
-    // Mỗi ảnh tối đa 5MB
     private static final long MAX_IMAGE_SIZE =
             5L * 1024 * 1024;
 
-    // Video tối đa 100MB
-    //
-    // Đây là giới hạn dung lượng kỹ thuật của upload.
-    // Giới hạn nghiệp vụ thời lượng vẫn là 30 giây.
     private static final long MAX_VIDEO_SIZE =
             100L * 1024 * 1024;
-
-    // =========================================================
-    // THƯ MỤC LƯU REVIEW MEDIA
-    //
-    // Không dùng chung tên file với ảnh sản phẩm.
-    // =========================================================
 
     private final Path reviewUploadDirectory =
             Paths.get("uploads", "reviews");
@@ -68,22 +52,10 @@ public class ReviewMediaService {
         this.reviewMediaRepository = reviewMediaRepository;
     }
 
-    // =========================================================
-    // UPLOAD MEDIA CHO REVIEW
-    //
-    // - Tối đa 5 ảnh
-    // - Tối đa 1 video
-    // - Video tối đa 30 giây
-    // =========================================================
-
     public List<ReviewMedia> uploadMedia(
             Long reviewId,
             List<MultipartFile> files
     ) {
-
-        // -----------------------------------------------------
-        // Kiểm tra review
-        // -----------------------------------------------------
 
         if (reviewId == null) {
             throw new IllegalArgumentException(
@@ -99,19 +71,11 @@ public class ReviewMediaService {
                         )
                 );
 
-        // -----------------------------------------------------
-        // Kiểm tra file
-        // -----------------------------------------------------
-
         if (files == null || files.isEmpty()) {
             throw new IllegalArgumentException(
                     "Vui lòng chọn ảnh hoặc video."
             );
         }
-
-        // -----------------------------------------------------
-        // Đếm media hiện tại
-        // -----------------------------------------------------
 
         long currentImages =
                 reviewMediaRepository
@@ -126,10 +90,6 @@ public class ReviewMediaService {
                                 reviewId,
                                 "VIDEO"
                         );
-
-        // -----------------------------------------------------
-        // Đếm file mới
-        // -----------------------------------------------------
 
         int newImages = 0;
         int newVideos = 0;
@@ -165,10 +125,6 @@ public class ReviewMediaService {
             }
         }
 
-        // -----------------------------------------------------
-        // Kiểm tra tổng số ảnh
-        // -----------------------------------------------------
-
         if (currentImages + newImages > MAX_IMAGES) {
 
             throw new IllegalArgumentException(
@@ -178,20 +134,12 @@ public class ReviewMediaService {
             );
         }
 
-        // -----------------------------------------------------
-        // Kiểm tra tổng số video
-        // -----------------------------------------------------
-
         if (currentVideos + newVideos > MAX_VIDEOS) {
 
             throw new IllegalArgumentException(
                     "Mỗi đánh giá chỉ được tối đa 1 video."
             );
         }
-
-        // -----------------------------------------------------
-        // Tạo thư mục
-        // -----------------------------------------------------
 
         try {
 
@@ -207,19 +155,11 @@ public class ReviewMediaService {
             );
         }
 
-        // -----------------------------------------------------
-        // Lấy display order hiện tại
-        // -----------------------------------------------------
-
         int nextDisplayOrder =
                 getNextDisplayOrder(reviewId);
 
         List<ReviewMedia> savedMedia =
                 new ArrayList<>();
-
-        // =====================================================
-        // XỬ LÝ TỪNG FILE
-        // =====================================================
 
         for (MultipartFile file : files) {
 
@@ -229,10 +169,6 @@ public class ReviewMediaService {
 
             String contentType =
                     file.getContentType();
-
-            // -------------------------------------------------
-            // ẢNH
-            // -------------------------------------------------
 
             if (contentType != null &&
                     contentType.startsWith("image/")) {
@@ -248,10 +184,6 @@ public class ReviewMediaService {
 
                 continue;
             }
-
-            // -------------------------------------------------
-            // VIDEO
-            // -------------------------------------------------
 
             if (contentType != null &&
                     contentType.startsWith("video/")) {
@@ -275,11 +207,6 @@ public class ReviewMediaService {
 
         return savedMedia;
     }
-// =========================================================
-// LẤY MEDIA THEO ID
-//
-// Có JOIN FETCH review + customer để kiểm tra ownership.
-// =========================================================
 
     @Transactional(readOnly = true)
     public ReviewMedia getMediaById(Long mediaId) {
@@ -292,9 +219,6 @@ public class ReviewMediaService {
                 .findByIdWithReviewAndCustomer(mediaId)
                 .orElse(null);
     }
-    // =========================================================
-    // LƯU ẢNH
-    // =========================================================
 
     private ReviewMedia saveImage(
             Review review,
@@ -302,20 +226,12 @@ public class ReviewMediaService {
             int displayOrder
     ) {
 
-        // -----------------------------------------------------
-        // Kiểm tra dung lượng
-        // -----------------------------------------------------
-
         if (file.getSize() > MAX_IMAGE_SIZE) {
 
             throw new IllegalArgumentException(
                     "Mỗi ảnh đánh giá không được vượt quá 5MB."
             );
         }
-
-        // -----------------------------------------------------
-        // Tạo tên file
-        // -----------------------------------------------------
 
         String extension =
                 getFileExtension(
@@ -329,10 +245,6 @@ public class ReviewMediaService {
         Path targetLocation =
                 reviewUploadDirectory
                         .resolve(newFileName);
-
-        // -----------------------------------------------------
-        // Lưu file
-        // -----------------------------------------------------
 
         try {
 
@@ -349,10 +261,6 @@ public class ReviewMediaService {
                     e
             );
         }
-
-        // -----------------------------------------------------
-        // Tạo entity
-        // -----------------------------------------------------
 
         ReviewMedia media =
                 new ReviewMedia();
@@ -389,19 +297,11 @@ public class ReviewMediaService {
         );
     }
 
-    // =========================================================
-    // LƯU VIDEO
-    // =========================================================
-
     private ReviewMedia saveVideo(
             Review review,
             MultipartFile file,
             int displayOrder
     ) {
-
-        // -----------------------------------------------------
-        // Kiểm tra dung lượng
-        // -----------------------------------------------------
 
         if (file.getSize() > MAX_VIDEO_SIZE) {
 
@@ -409,10 +309,6 @@ public class ReviewMediaService {
                     "Video đánh giá không được vượt quá 100MB."
             );
         }
-
-        // -----------------------------------------------------
-        // Chỉ cho phép một số định dạng video phổ biến
-        // -----------------------------------------------------
 
         String contentType =
                 file.getContentType();
@@ -424,10 +320,6 @@ public class ReviewMediaService {
                             + "Vui lòng sử dụng MP4, MOV hoặc WebM."
             );
         }
-
-        // -----------------------------------------------------
-        // Tạo file tạm để đọc duration
-        // -----------------------------------------------------
 
         Path tempFile = null;
 
@@ -451,18 +343,10 @@ public class ReviewMediaService {
                     StandardCopyOption.REPLACE_EXISTING
             );
 
-            // -------------------------------------------------
-            // Đọc thời lượng video
-            // -------------------------------------------------
-
             double duration =
                     getVideoDuration(
                             tempFile.toFile()
                     );
-
-            // -------------------------------------------------
-            // Kiểm tra 30 giây
-            // -------------------------------------------------
 
             if (duration > MAX_VIDEO_DURATION_SECONDS) {
 
@@ -473,16 +357,8 @@ public class ReviewMediaService {
                 );
             }
 
-            // -------------------------------------------------
-            // Chuyển sang số giây để lưu DB
-            // -------------------------------------------------
-
             int durationSeconds =
                     (int) Math.ceil(duration);
-
-            // -------------------------------------------------
-            // Tạo tên file thật
-            // -------------------------------------------------
 
             String newFileName =
                     UUID.randomUUID()
@@ -492,19 +368,11 @@ public class ReviewMediaService {
                     reviewUploadDirectory
                             .resolve(newFileName);
 
-            // -------------------------------------------------
-            // Lưu video
-            // -------------------------------------------------
-
             Files.copy(
                     tempFile,
                     targetLocation,
                     StandardCopyOption.REPLACE_EXISTING
             );
-
-            // -------------------------------------------------
-            // Tạo entity
-            // -------------------------------------------------
 
             ReviewMedia media =
                     new ReviewMedia();
@@ -551,10 +419,6 @@ public class ReviewMediaService {
 
         } finally {
 
-            // -------------------------------------------------
-            // Xóa file tạm
-            // -------------------------------------------------
-
             if (tempFile != null) {
 
                 try {
@@ -564,15 +428,11 @@ public class ReviewMediaService {
                     );
 
                 } catch (IOException ignored) {
-                    // Không làm ảnh hưởng quá trình xử lý
+
                 }
             }
         }
     }
-
-    // =========================================================
-// ĐỌC THỜI LƯỢNG VIDEO
-// =========================================================
 
     private double getVideoDuration(
             File videoFile
@@ -599,8 +459,6 @@ public class ReviewMediaService {
                 );
             }
 
-            // Lấy thời lượng trực tiếp từ metadata.
-            // Không cần đọc toàn bộ từng frame của video.
             return frameGrab
                     .getVideoTrack()
                     .getMeta()
@@ -611,10 +469,6 @@ public class ReviewMediaService {
             NIOUtils.closeQuietly(channel);
         }
     }
-
-    // =========================================================
-    // KIỂM TRA VIDEO MIME TYPE
-    // =========================================================
 
     private boolean isSupportedVideoType(
             String contentType
@@ -637,10 +491,6 @@ public class ReviewMediaService {
                 );
     }
 
-    // =========================================================
-    // LẤY EXTENSION
-    // =========================================================
-
     private String getFileExtension(
             String fileName
     ) {
@@ -662,10 +512,6 @@ public class ReviewMediaService {
                 lastDot
         );
     }
-
-    // =========================================================
-    // LẤY DISPLAY ORDER TIẾP THEO
-    // =========================================================
 
     private int getNextDisplayOrder(
             Long reviewId
@@ -694,13 +540,6 @@ public class ReviewMediaService {
 
         return last.getDisplayOrder() + 1;
     }
-// =========================================================
-// XÓA MEDIA REVIEW
-//
-// Chỉ xóa DB + file vật lý.
-// Việc kiểm tra customer sở hữu review được thực hiện
-// tại Controller trước khi gọi method này.
-// =========================================================
 
     public void deleteMedia(
             Long mediaId
@@ -722,10 +561,6 @@ public class ReviewMediaService {
                                 )
                         );
 
-        // ---------------------------------------------------------
-        // Xóa file vật lý
-        // ---------------------------------------------------------
-
         String fileUrl =
                 media.getFileUrl();
 
@@ -744,10 +579,6 @@ public class ReviewMediaService {
                     reviewUploadDirectory
                             .resolve(fileName)
                             .normalize();
-
-            // -----------------------------------------------------
-            // Bảo vệ không cho path thoát khỏi thư mục reviews
-            // -----------------------------------------------------
 
             Path normalizedDirectory =
                     reviewUploadDirectory
@@ -782,10 +613,6 @@ public class ReviewMediaService {
                 );
             }
         }
-
-        // ---------------------------------------------------------
-        // Xóa bản ghi database
-        // ---------------------------------------------------------
 
         reviewMediaRepository.delete(
                 media

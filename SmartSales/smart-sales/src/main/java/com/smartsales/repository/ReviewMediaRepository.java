@@ -22,12 +22,6 @@ public interface ReviewMediaRepository
             String mediaType
     );
 
-    // =========================================================
-    // LẤY MEDIA KÈM REVIEW VÀ CUSTOMER
-    //
-    // Dùng để kiểm tra quyền sở hữu khi xóa media.
-    // =========================================================
-
     @Query("""
             SELECT rm
             FROM ReviewMedia rm

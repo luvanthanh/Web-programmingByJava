@@ -4,18 +4,8 @@ public class CustomerReviewMediaResponse {
 
     private Long id;
 
-    /**
-     * IMAGE hoặc VIDEO
-     */
     private String mediaType;
 
-    /**
-     * Đường dẫn file.
-     *
-     * Ví dụ:
-     * /uploads/reviews/abc.jpg
-     * /uploads/reviews/xyz.mp4
-     */
     private String fileUrl;
 
     private String fileName;
@@ -28,14 +18,8 @@ public class CustomerReviewMediaResponse {
 
     private Integer displayOrder;
 
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
     public CustomerReviewMediaResponse() {
     }
-
 
     public CustomerReviewMediaResponse(
             Long id,
@@ -58,11 +42,6 @@ public class CustomerReviewMediaResponse {
         this.displayOrder = displayOrder;
     }
 
-
-    // =========================================================
-    // GETTER / SETTER
-    // =========================================================
-
     public Long getId() {
         return id;
     }
@@ -70,7 +49,6 @@ public class CustomerReviewMediaResponse {
     public void setId(Long id) {
         this.id = id;
     }
-
 
     public String getMediaType() {
         return mediaType;
@@ -80,7 +58,6 @@ public class CustomerReviewMediaResponse {
         this.mediaType = mediaType;
     }
 
-
     public String getFileUrl() {
         return fileUrl;
     }
@@ -88,7 +65,6 @@ public class CustomerReviewMediaResponse {
     public void setFileUrl(String fileUrl) {
         this.fileUrl = fileUrl;
     }
-
 
     public String getFileName() {
         return fileName;
@@ -98,7 +74,6 @@ public class CustomerReviewMediaResponse {
         this.fileName = fileName;
     }
 
-
     public Long getFileSize() {
         return fileSize;
     }
@@ -107,7 +82,6 @@ public class CustomerReviewMediaResponse {
         this.fileSize = fileSize;
     }
 
-
     public String getMimeType() {
         return mimeType;
     }
@@ -115,7 +89,6 @@ public class CustomerReviewMediaResponse {
     public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
     }
-
 
     public Integer getDurationSeconds() {
         return durationSeconds;
@@ -126,7 +99,6 @@ public class CustomerReviewMediaResponse {
     ) {
         this.durationSeconds = durationSeconds;
     }
-
 
     public Integer getDisplayOrder() {
         return displayOrder;

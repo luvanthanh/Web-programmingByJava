@@ -24,21 +24,11 @@ public class SecurityConfig {
                         jwtAuthenticationFilter;
         }
 
-
-        // =====================================================
-        // PASSWORD ENCODER
-        // =====================================================
-
         @Bean
         public PasswordEncoder passwordEncoder() {
 
                 return new BCryptPasswordEncoder();
         }
-
-
-        // =====================================================
-        // SECURITY CONFIGURATION
-        // =====================================================
 
         @Bean
         public SecurityFilterChain securityFilterChain(
@@ -46,28 +36,12 @@ public class SecurityConfig {
 
                 http
 
-                        // =================================================
-                        // CSRF
-                        // =================================================
-
                         .csrf(csrf ->
                                 csrf.disable()
                         )
 
-
-                        // =================================================
-                        // CORS
-                        //
-                        // CORS được cấu hình trong CorsConfig.java
-                        // =================================================
-
                         .cors(cors -> {
                         })
-
-
-                        // =================================================
-                        // SESSION
-                        // =================================================
 
                         .sessionManagement(session ->
                                 session.sessionCreationPolicy(
@@ -75,16 +49,7 @@ public class SecurityConfig {
                                 )
                         )
 
-
-                        // =================================================
-                        // AUTHORIZATION
-                        // =================================================
-
                         .authorizeHttpRequests(auth -> auth
-
-                                // =================================================
-                                // CORS PREFLIGHT
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.OPTIONS,
@@ -92,58 +57,27 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
-                                // =================================================
-                                // ASYNC / ERROR DISPATCH
-                                //
-                                // Stream AI (StreamingResponseBody) hoàn tất trong
-                                // một async dispatch. Request gốc đã được kiểm tra
-                                // quyền (JWT + @PreAuthorize) nên cho qua.
-                                // =================================================
-
                                 .dispatcherTypeMatchers(
                                         DispatcherType.ASYNC,
                                         DispatcherType.ERROR
                                 )
                                 .permitAll()
 
-
-                                // =================================================
-                                // AUTH
-                                // =================================================
-
                                 .requestMatchers(
                                         "/api/auth/**"
                                 )
                                 .permitAll()
-
-
-                                // =================================================
-                                // USERS
-                                // =================================================
 
                                 .requestMatchers(
                                         "/api/users/**"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // =================================================
-                                // ROLES
-                                // =================================================
-
                                 .requestMatchers(
                                         "/api/roles/**"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // =========================================================
-                                // PRODUCT
-                                // =========================================================
-
-                                // ADMIN + EMPLOYEE
-                                // Trang quản lý sản phẩm
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/products/manage/**"
@@ -153,18 +87,12 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // CUSTOMER / PUBLIC
-                                // Xem sản phẩm đang bán
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/products/**"
                                 )
                                 .permitAll()
 
-
-                                // ADMIN + EMPLOYEE
-                                // Thêm sản phẩm
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/products/**"
@@ -174,9 +102,6 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // ADMIN + EMPLOYEE
-                                // Sửa sản phẩm
                                 .requestMatchers(
                                         HttpMethod.PUT,
                                         "/api/products/**"
@@ -186,19 +111,11 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // ADMIN
-                                // Xóa sản phẩm
                                 .requestMatchers(
                                         HttpMethod.DELETE,
                                         "/api/products/**"
                                 )
                                 .hasRole("ADMIN")
-
-
-                                // =================================================
-                                // CATEGORIES
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -224,76 +141,47 @@ public class SecurityConfig {
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // =========================================================
-                                // KHUYẾN MẠI / PROMOTIONS
-                                // =========================================================
-
-                                // CUSTOMER - kiểm tra mã khuyến mại
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/promotions/validate"
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // ADMIN - xem khuyến mại
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/promotions"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // ADMIN - thêm khuyến mại
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/promotions"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // ADMIN - sửa khuyến mại
                                 .requestMatchers(
                                         HttpMethod.PUT,
                                         "/api/promotions/**"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // ADMIN - xóa khuyến mại
                                 .requestMatchers(
                                         HttpMethod.DELETE,
                                         "/api/promotions/**"
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // =================================================
-                                // CUSTOMERS - CUSTOMER XEM THÔNG TIN CÁ NHÂN
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/customers/me"
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // =================================================
-                                // CUSTOMERS - CUSTOMER CẬP NHẬT THÔNG TIN
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.PUT,
                                         "/api/customers/me"
                                 )
                                 .hasRole("CUSTOMER")
-
-
-                                // =================================================
-                                // CUSTOMERS - ADMIN / EMPLOYEE
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -312,11 +200,6 @@ public class SecurityConfig {
                                         "ADMIN",
                                         "EMPLOYEE"
                                 )
-
-
-                                // =================================================
-                                // CUSTOMER - ĐỔI MẬT KHẨU
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.PUT,
@@ -324,7 +207,6 @@ public class SecurityConfig {
                                 )
                                 .hasRole("CUSTOMER")
 
-
                                 .requestMatchers(
                                         HttpMethod.PUT,
                                         "/api/customers/**"
@@ -339,11 +221,6 @@ public class SecurityConfig {
                                         "/api/customers/**"
                                 )
                                 .hasRole("ADMIN")
-
-
-                                // =================================================
-                                // ORDERS - GET
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -355,32 +232,17 @@ public class SecurityConfig {
                                         "CUSTOMER"
                                 )
 
-
-                                // =================================================
-                                // ORDERS - CREATE
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/orders/**"
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // =================================================
-                                // CUSTOMER CANCEL ORDER
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.PATCH,
                                         "/api/orders/*/cancel"
                                 )
                                 .hasRole("CUSTOMER")
-
-
-                                // =================================================
-                                // ADMIN / EMPLOYEE UPDATE STATUS
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.PATCH,
@@ -391,21 +253,11 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // =================================================
-                                // CUSTOMER UPDATE SHIPPING
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.PUT,
                                         "/api/orders/*/shipping"
                                 )
                                 .hasRole("CUSTOMER")
-
-
-                                // =================================================
-                                // ORDERS - PUT
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.PUT,
@@ -416,21 +268,11 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // =================================================
-                                // ORDERS - DELETE
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.DELETE,
                                         "/api/orders/**"
                                 )
                                 .hasRole("ADMIN")
-
-
-                                // =================================================
-                                // ORDER DETAILS
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -466,21 +308,11 @@ public class SecurityConfig {
                                 )
                                 .hasRole("ADMIN")
 
-
-                                // =================================================
-                                // STATISTICS - TOP SẢN PHẨM BÁN CHẠY
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/statistics/top-products"
                                 )
                                 .permitAll()
-
-
-                                // =================================================
-                                // STATISTICS
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -491,21 +323,11 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // =================================================
-                                // ẢNH SẢN PHẨM
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/uploads/**"
                                 )
                                 .permitAll()
-
-
-                                // =================================================
-                                // UPLOAD ẢNH SẢN PHẨM
-                                // =================================================
 
                                 .requestMatchers(
                                         HttpMethod.POST,
@@ -516,11 +338,6 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // =================================================
-                                // UPLOAD NHIỀU ẢNH SẢN PHẨM
-                                // =================================================
-
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/upload/product-images"
@@ -530,25 +347,11 @@ public class SecurityConfig {
                                         "EMPLOYEE"
                                 )
 
-
-                                // =========================================================
-                                // PRODUCT REVIEWS
-                                // =========================================================
-
-                                // ---------------------------------------------------------
-                                // PUBLIC - XEM DANH SÁCH REVIEW
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/reviews/product/*"
                                 )
                                 .permitAll()
-
-
-                                // ---------------------------------------------------------
-                                // PUBLIC - XEM TỔNG QUAN REVIEW
-                                // ---------------------------------------------------------
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -556,21 +359,11 @@ public class SecurityConfig {
                                 )
                                 .permitAll()
 
-
-                                // ---------------------------------------------------------
-                                // PUBLIC - XEM PHÂN BỐ SỐ SAO
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/reviews/product/*/rating-distribution"
                                 )
                                 .permitAll()
-
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - KIỂM TRA CÓ ĐƯỢC ĐÁNH GIÁ KHÔNG
-                                // ---------------------------------------------------------
 
                                 .requestMatchers(
                                         HttpMethod.GET,
@@ -578,32 +371,17 @@ public class SecurityConfig {
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - LẤY REVIEW CỦA CHÍNH MÌNH
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/api/reviews/product/*/my-review"
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - TẠO REVIEW
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/reviews/product/**"
                                 )
                                 .hasRole("CUSTOMER")
-
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - SỬA REVIEW
-                                // ---------------------------------------------------------
 
                                 .requestMatchers(
                                         HttpMethod.PUT,
@@ -611,58 +389,36 @@ public class SecurityConfig {
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - UPLOAD ẢNH / VIDEO
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/reviews/*/media"
                                 )
                                 .hasRole("CUSTOMER")
 
-
-                                // ---------------------------------------------------------
-                                // CUSTOMER - XÓA ẢNH / VIDEO
-                                // ---------------------------------------------------------
-
                                 .requestMatchers(
                                         HttpMethod.DELETE,
                                         "/api/reviews/media/**"
                                 )
                                 .hasRole("CUSTOMER")
-// =================================================
-// CHAT - CUSTOMER
-// =================================================
 
-// CUSTOMER - tạo cuộc trò chuyện
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/chat/conversations"
                                         )
                                         .hasRole("CUSTOMER")
 
-// CUSTOMER - lấy cuộc trò chuyện hiện tại
                                         .requestMatchers(
                                                 HttpMethod.GET,
                                                 "/api/chat/conversations/current"
                                         )
                                         .hasRole("CUSTOMER")
 
-// CUSTOMER - lịch sử cuộc trò chuyện
                                         .requestMatchers(
                                                 HttpMethod.GET,
                                                 "/api/chat/conversations/my"
                                         )
                                         .hasRole("CUSTOMER")
 
-
-// =================================================
-// CHAT - CUSTOMER / EMPLOYEE
-// =================================================
-
-// Lấy tin nhắn
                                         .requestMatchers(
                                                 HttpMethod.GET,
                                                 "/api/chat/conversations/*/messages"
@@ -672,7 +428,6 @@ public class SecurityConfig {
                                                 "EMPLOYEE"
                                         )
 
-// Gửi tin nhắn
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/chat/conversations/*/messages"
@@ -682,7 +437,6 @@ public class SecurityConfig {
                                                 "EMPLOYEE"
                                         )
 
-// Đóng cuộc trò chuyện
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/chat/conversations/*/close"
@@ -692,33 +446,24 @@ public class SecurityConfig {
                                                 "EMPLOYEE"
                                         )
 
-
-// =================================================
-// CHAT - EMPLOYEE
-// =================================================
-
-// Inbox CSKH
                                         .requestMatchers(
                                                 HttpMethod.GET,
                                                 "/api/chat/staff/inbox"
                                         )
                                         .hasRole("EMPLOYEE")
 
-// Xem cuộc trò chuyện
                                         .requestMatchers(
                                                 HttpMethod.GET,
                                                 "/api/chat/staff/conversations/*"
                                         )
                                         .hasRole("EMPLOYEE")
 
-// Tiếp nhận cuộc trò chuyện
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/chat/staff/conversations/*/accept"
                                         )
                                         .hasRole("EMPLOYEE")
 
-// Heartbeat online
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/chat/staff/presence"
@@ -727,24 +472,14 @@ public class SecurityConfig {
 
                                         .requestMatchers(HttpMethod.POST, "/api/ai/chat").hasRole("CUSTOMER")
 
-                                // =================================================
-                                // OTHER
-                                // =================================================
-
                                 .anyRequest()
                                 .authenticated()
                         )
-
-
-                        // =================================================
-                        // JWT FILTER
-                        // =================================================
 
                         .addFilterBefore(
                                 jwtAuthenticationFilter,
                                 UsernamePasswordAuthenticationFilter.class
                         );
-
 
                 return http.build();
         }

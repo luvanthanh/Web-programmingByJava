@@ -6,7 +6,6 @@ import com.smartsales.repository.RoleRepository;
 import com.smartsales.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -27,22 +26,10 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // =====================================================
-    // LẤY TẤT CẢ USER
-    // =====================================================
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    // =====================================================
-    // LẤY DANH SÁCH NHÂN VIÊN
-    //
-    // Chỉ lấy:
-    // - ADMIN
-    // - EMPLOYEE
-    //
-    // CUSTOMER được quản lý ở phần khách hàng.
-    // =====================================================
     public List<User> getAllEmployees() {
 
         return userRepository
@@ -51,9 +38,6 @@ public class UserService {
                 );
     }
 
-    // =====================================================
-    // LẤY USER THEO ID
-    // =====================================================
     public User getUserById(Long id) {
 
         return userRepository
@@ -65,37 +49,14 @@ public class UserService {
                 );
     }
 
-    // =====================================================
-    // THÊM NHÂN VIÊN
-    //
-    // QUAN TRỌNG:
-    // Người dùng KHÔNG cần nhập username.
-    //
-    // Backend tự động:
-    //
-    // username = email
-    //
-    // Ví dụ:
-    // email = nguyenvana@gmail.com
-    //
-    // thì:
-    // username = nguyenvana@gmail.com
-    //
-    // Như vậy cấu trúc database cũ vẫn hoạt động,
-    // nhưng người dùng đăng nhập bằng email.
-    // =====================================================
     public User createUser(User user) {
 
         validateUser(user, true);
 
-        // Lấy email
         String email = user.getEmail()
                 .trim()
                 .toLowerCase();
 
-        // =================================================
-        // KIỂM TRA EMAIL TRÙNG
-        // =================================================
         if (userRepository.existsByEmail(email)) {
 
             throw new RuntimeException(
@@ -103,23 +64,13 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // LẤY ROLE
-        // Chỉ cho phép ADMIN hoặc EMPLOYEE.
-        // =================================================
         Role role =
                 findEmployeeRole(
                         getRoleName(user)
                 );
 
-        // =================================================
-        // GÁN THÔNG TIN
-        // =================================================
-
         user.setEmail(email);
 
-        // Không cần nhập username.
-        // Backend tự dùng email làm username nội bộ.
         user.setUsername(email);
 
         user.setFullName(
@@ -128,14 +79,12 @@ public class UserService {
 
         user.setRole(role);
 
-        // Mã hóa mật khẩu trước khi lưu database.
         user.setPassword(
                 passwordEncoder.encode(
                         user.getPassword()
                 )
         );
 
-        // Nếu không gửi status thì mặc định ACTIVE.
         if (user.getStatus() == null) {
 
             user.setStatus(
@@ -150,36 +99,20 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    // =====================================================
-    // CẬP NHẬT NHÂN VIÊN
-    //
-    // Email chính là thông tin đăng nhập.
-    //
-    // Nếu đổi email:
-    // username nội bộ cũng đổi theo email mới.
-    //
-    // Nếu không nhập mật khẩu:
-    // giữ nguyên mật khẩu cũ.
-    // =====================================================
     public User updateUser(
             Long id,
             User user) {
 
-        // Lấy user hiện tại
         User existing =
                 getUserById(id);
 
         validateUser(user, false);
 
-        // Email mới
         String email =
                 user.getEmail()
                         .trim()
                         .toLowerCase();
 
-        // =================================================
-        // KIỂM TRA EMAIL TRÙNG VỚI USER KHÁC
-        // =================================================
         if (!existing.getEmail()
                 .equalsIgnoreCase(email)
                 && userRepository.existsByEmail(email)) {
@@ -189,35 +122,20 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // CẬP NHẬT EMAIL
-        // =================================================
         existing.setEmail(email);
 
-        // =================================================
-        // EMAIL = USERNAME NỘI BỘ
-        // =================================================
         existing.setUsername(email);
 
-        // =================================================
-        // CẬP NHẬT HỌ TÊN
-        // =================================================
         existing.setFullName(
                 user.getFullName().trim()
         );
 
-        // =================================================
-        // CẬP NHẬT ROLE
-        // =================================================
         existing.setRole(
                 findEmployeeRole(
                         getRoleName(user)
                 )
         );
 
-        // =================================================
-        // CẬP NHẬT STATUS
-        // =================================================
         if (user.getStatus() != null) {
 
             existing.setStatus(
@@ -225,15 +143,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // CẬP NHẬT PASSWORD
-        //
-        // Nếu password trống:
-        // => giữ password cũ.
-        //
-        // Nếu có password:
-        // => mã hóa password mới.
-        // =================================================
         if (user.getPassword() != null
                 && !user.getPassword()
                 .trim()
@@ -249,9 +158,6 @@ public class UserService {
         return userRepository.save(existing);
     }
 
-    // =====================================================
-    // XÓA USER
-    // =====================================================
     public void deleteUser(Long id) {
 
         User existing =
@@ -263,7 +169,6 @@ public class UserService {
                         : existing.getRole()
                         .getName();
 
-        // CUSTOMER không được xóa tại phần nhân viên.
         if ("CUSTOMER".equalsIgnoreCase(
                 roleName)) {
 
@@ -272,9 +177,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // KHÔNG CHO XÓA ADMIN CUỐI CÙNG
-        // =================================================
         if ("ADMIN".equalsIgnoreCase(roleName)
                 && existing.getRole() != null) {
 
@@ -295,9 +197,6 @@ public class UserService {
         userRepository.delete(existing);
     }
 
-    // =====================================================
-    // VALIDATE USER
-    // =====================================================
     private void validateUser(
             User user,
             boolean creating) {
@@ -309,9 +208,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // EMAIL
-        // =================================================
         if (user.getEmail() == null
                 || user.getEmail()
                 .trim()
@@ -322,9 +218,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // HỌ TÊN
-        // =================================================
         if (user.getFullName() == null
                 || user.getFullName()
                 .trim()
@@ -335,12 +228,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // PASSWORD
-        //
-        // Khi thêm mới bắt buộc có password.
-        // Khi sửa thì có thể bỏ trống.
-        // =================================================
         if (creating
                 && (user.getPassword() == null
                 || user.getPassword()
@@ -352,9 +239,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // KIỂM TRA EMAIL
-        // =================================================
         if (!user.getEmail()
                 .trim()
                 .matches(
@@ -366,9 +250,6 @@ public class UserService {
             );
         }
 
-        // =================================================
-        // ROLE
-        // =================================================
         if (user.getRole() == null
                 || user.getRole().getName() == null
                 || user.getRole()
@@ -382,9 +263,6 @@ public class UserService {
         }
     }
 
-    // =====================================================
-    // LẤY TÊN ROLE
-    // =====================================================
     private String getRoleName(User user) {
 
         return user.getRole()
@@ -393,15 +271,6 @@ public class UserService {
                 .toUpperCase();
     }
 
-    // =====================================================
-    // TÌM ROLE NHÂN VIÊN
-    //
-    // Chỉ cho:
-    // - ADMIN
-    // - EMPLOYEE
-    //
-    // Không cho tạo CUSTOMER bằng màn hình này.
-    // =====================================================
     private Role findEmployeeRole(
             String roleName) {
 

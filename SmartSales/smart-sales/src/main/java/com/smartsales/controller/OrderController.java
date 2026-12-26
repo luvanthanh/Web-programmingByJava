@@ -19,10 +19,6 @@ public class OrderController {
         this.orderService = orderService;
     }
 
-    // =====================================================
-    // CREATE ORDER
-    // =====================================================
-
     @PostMapping
     public Order createOrder(
             @RequestBody CreateOrderRequest request,
@@ -34,10 +30,6 @@ public class OrderController {
         );
     }
 
-    // =====================================================
-    // GET ALL ORDERS
-    // =====================================================
-
     @GetMapping
     public List<Order> getAllOrders(
             Authentication authentication) {
@@ -46,10 +38,6 @@ public class OrderController {
                 authentication
         );
     }
-
-    // =====================================================
-    // GET ORDER BY ID
-    // =====================================================
 
     @GetMapping("/{id}")
     public Order getOrderById(
@@ -62,10 +50,6 @@ public class OrderController {
         );
     }
 
-    // =====================================================
-    // UPDATE ORDER
-    // =====================================================
-
     @PutMapping("/{id}")
     public Order updateOrder(
             @PathVariable Long id,
@@ -77,10 +61,6 @@ public class OrderController {
         );
     }
 
-    // =====================================================
-    // DELETE ORDER
-    // =====================================================
-
     @DeleteMapping("/{id}")
     public String deleteOrder(
             @PathVariable Long id) {
@@ -89,10 +69,6 @@ public class OrderController {
 
         return "Xóa đơn hàng thành công";
     }
-
-    // =====================================================
-    // UPDATE STATUS
-    // =====================================================
 
     @PatchMapping("/{id}/status")
     public Order updateOrderStatus(
@@ -115,9 +91,6 @@ public class OrderController {
                 authentication
         );
     }
-    // =====================================================
-// UPDATE SHIPPING INFORMATION
-// =====================================================
 
     @PutMapping("/{id}/shipping")
     public Order updateShippingInformation(

@@ -1,6 +1,9 @@
 package com.smartsales.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
@@ -8,25 +11,18 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "orders")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    // =====================================================
-    // CUSTOMER
-    // =====================================================
-
     @ManyToOne
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
-
-
-    // =====================================================
-    // SHIPPING INFORMATION
-    // =====================================================
 
     @Column(name = "shipping_name", length = 150)
     private String shippingName;
@@ -40,11 +36,6 @@ public class Order {
     @Column(name = "shipping_note", length = 500)
     private String shippingNote;
 
-
-    // =====================================================
-    // ORDER INFORMATION
-    // =====================================================
-
     @Column(
             name = "total_amount",
             nullable = false,
@@ -52,27 +43,14 @@ public class Order {
             scale = 2
     )
     private BigDecimal totalAmount = BigDecimal.ZERO;
-// =====================================================
-// KHUYẾN MẠI
-// =====================================================
-
-    // Mã khuyến mại mà khách hàng sử dụng
     private String promotionCode;
-
-    // Số tiền được giảm từ mã khuyến mại
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     private Status status = Status.PENDING;
 
-
     @Column(name = "order_date", nullable = false)
     private LocalDateTime orderDate;
-
-
-    // =====================================================
-    // ORDER DETAILS
-    // =====================================================
 
     @OneToMany(
             mappedBy = "order",
@@ -83,11 +61,6 @@ public class Order {
     private List<OrderDetail> orderDetails =
             new ArrayList<>();
 
-
-    // =====================================================
-    // STATUS
-    // =====================================================
-
     public enum Status {
         PENDING,
         CONFIRMED,
@@ -96,136 +69,4 @@ public class Order {
         CANCELLED
     }
 
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
-    public Order() {
-    }
-
-
-    // =====================================================
-    // GETTER / SETTER
-    // =====================================================
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-
-    public Customer getCustomer() {
-        return customer;
-    }
-
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
-    }
-
-
-    // =====================================================
-    // SHIPPING GETTER / SETTER
-    // =====================================================
-
-    public String getShippingName() {
-        return shippingName;
-    }
-
-    public void setShippingName(String shippingName) {
-        this.shippingName = shippingName;
-    }
-
-
-    public String getShippingPhone() {
-        return shippingPhone;
-    }
-
-    public void setShippingPhone(String shippingPhone) {
-        this.shippingPhone = shippingPhone;
-    }
-
-
-    public String getShippingAddress() {
-        return shippingAddress;
-    }
-
-    public void setShippingAddress(String shippingAddress) {
-        this.shippingAddress = shippingAddress;
-    }
-
-
-    public String getShippingNote() {
-        return shippingNote;
-    }
-
-    public void setShippingNote(String shippingNote) {
-        this.shippingNote = shippingNote;
-    }
-
-
-    // =====================================================
-    // ORDER GETTER / SETTER
-    // =====================================================
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(BigDecimal totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
-    }
-
-
-    public LocalDateTime getOrderDate() {
-        return orderDate;
-    }
-
-    public void setOrderDate(LocalDateTime orderDate) {
-        this.orderDate = orderDate;
-    }
-
-
-    public List<OrderDetail> getOrderDetails() {
-        return orderDetails;
-    }
-
-    public void setOrderDetails(
-            List<OrderDetail> orderDetails) {
-
-        this.orderDetails = orderDetails;
-    }
-
-    // =====================================================
-// GETTER / SETTER - KHUYẾN MẠI
-// =====================================================
-
-    public String getPromotionCode() {
-        return promotionCode;
-    }
-
-    public void setPromotionCode(String promotionCode) {
-        this.promotionCode = promotionCode;
-    }
-
-
-    public BigDecimal getDiscountAmount() {
-        return discountAmount;
-    }
-
-    public void setDiscountAmount(BigDecimal discountAmount) {
-        this.discountAmount = discountAmount;
-    }
 }

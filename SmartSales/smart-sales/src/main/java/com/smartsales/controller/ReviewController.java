@@ -37,12 +37,6 @@ public class ReviewController {
         this.customerRepository = customerRepository;
     }
 
-    // =========================================================
-    // 1. LẤY ĐÁNH GIÁ CỦA MỘT SẢN PHẨM
-    //
-    // GET /api/reviews/product/{productId}
-    // =========================================================
-
     @GetMapping("/product/{productId}")
     public ResponseEntity<?> getProductReviews(
             @PathVariable Long productId
@@ -73,12 +67,6 @@ public class ReviewController {
                     );
         }
     }
-
-    // =========================================================
-    // 2. LẤY THỐNG KÊ ĐÁNH GIÁ CỦA SẢN PHẨM
-    //
-    // GET /api/reviews/product/{productId}/summary
-    // =========================================================
 
     @GetMapping("/product/{productId}/summary")
     public ResponseEntity<?> getProductReviewSummary(
@@ -116,12 +104,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // 3. KIỂM TRA KHÁCH HÀNG CÓ ĐƯỢC ĐÁNH GIÁ KHÔNG
-    //
-    // GET /api/reviews/product/{productId}/can-review
-    // =========================================================
-
     @GetMapping("/product/{productId}/can-review")
     public ResponseEntity<?> canReview(
             Authentication authentication,
@@ -143,14 +125,6 @@ public class ReviewController {
                 )
         );
     }
-
-    // =========================================================
-    // 4. LẤY ĐÁNH GIÁ CỦA CUSTOMER HIỆN TẠI
-    //
-    // GET /api/reviews/product/{productId}/my-review
-    //
-    // API cũ vẫn giữ nguyên để không phá chức năng hiện tại.
-    // =========================================================
 
     @GetMapping("/product/{productId}/my-review")
     public ResponseEntity<?> getMyReview(
@@ -175,18 +149,6 @@ public class ReviewController {
                 toResponse(review)
         );
     }
-
-    // =========================================================
-    // 4A. LẤY REVIEW THEO ORDER DETAIL
-    //
-    // GET
-    // /api/reviews/order-detail/{orderDetailId}
-    //
-    // Dùng để xác định chính xác:
-    // sản phẩm này trong ĐƠN HÀNG NÀO đã được đánh giá.
-    //
-    // Đây là API mới, không thay thế API cũ.
-    // =========================================================
 
     @GetMapping("/order-detail/{orderDetailId}")
     public ResponseEntity<?> getMyReviewByOrderDetail(
@@ -229,20 +191,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // 5. TẠO ĐÁNH GIÁ
-    //
-    // POST /api/reviews/product/{productId}
-    //
-    // Body:
-    //
-    // {
-    //     "orderDetailId": 16,
-    //     "rating": 5,
-    //     "comment": "Sản phẩm rất tốt"
-    // }
-    // =========================================================
-
     @PostMapping("/product/{productId}")
     public ResponseEntity<?> createReview(
             Authentication authentication,
@@ -282,20 +230,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // 6. SỬA ĐÁNH GIÁ
-    //
-    // PUT /api/reviews/product/{productId}
-    //
-    // Body:
-    //
-    // {
-    //     "orderDetailId": 16,
-    //     "rating": 4,
-    //     "comment": "Sau khi sử dụng..."
-    // }
-    // =========================================================
-
     @PutMapping("/product/{productId}")
     public ResponseEntity<?> updateReview(
             Authentication authentication,
@@ -332,12 +266,6 @@ public class ReviewController {
                     );
         }
     }
-
-    // =========================================================
-    // 7. UPLOAD ẢNH / VIDEO CHO REVIEW
-    //
-    // POST /api/reviews/{reviewId}/media
-    // =========================================================
 
     @PostMapping(
             value = "/{reviewId}/media",
@@ -411,12 +339,6 @@ public class ReviewController {
                     );
         }
     }
-
-    // =========================================================
-    // 8. XÓA MEDIA REVIEW
-    //
-    // DELETE /api/reviews/media/{mediaId}
-    // =========================================================
 
     @DeleteMapping("/media/{mediaId}")
     public ResponseEntity<?> deleteMedia(
@@ -501,12 +423,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // 9. LẤY RATING DISTRIBUTION
-    //
-    // GET /api/reviews/product/{productId}/rating-distribution
-    // =========================================================
-
     @GetMapping("/product/{productId}/rating-distribution")
     public ResponseEntity<?> getRatingDistribution(
             @PathVariable Long productId
@@ -535,10 +451,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // LẤY CUSTOMER ID TỪ USER ĐĂNG NHẬP
-    // =========================================================
-
     private Long getCustomerId(User user) {
 
         if (user == null || user.getId() == null) {
@@ -559,10 +471,6 @@ public class ReviewController {
 
         return customer.getId();
     }
-
-    // =========================================================
-    // REVIEW -> RESPONSE
-    // =========================================================
 
     private ReviewResponse toResponse(
             Review review
@@ -601,10 +509,6 @@ public class ReviewController {
         );
     }
 
-    // =========================================================
-    // MEDIA -> RESPONSE
-    // =========================================================
-
     private ReviewMediaResponse toMediaResponse(
             ReviewMedia media
     ) {
@@ -621,13 +525,8 @@ public class ReviewController {
         );
     }
 
-    // =========================================================
-    // REQUEST
-    // =========================================================
-
     public static class ReviewRequest {
 
-        // ID của OrderDetail mà khách hàng đang đánh giá
         private Long orderDetailId;
 
         private Integer rating;
@@ -667,10 +566,6 @@ public class ReviewController {
             this.comment = comment;
         }
     }
-
-    // =========================================================
-    // REVIEW RESPONSE
-    // =========================================================
 
     public static class ReviewResponse {
 
@@ -743,10 +638,6 @@ public class ReviewController {
             return media;
         }
     }
-
-    // =========================================================
-    // MEDIA RESPONSE
-    // =========================================================
 
     public static class ReviewMediaResponse {
 
@@ -821,10 +712,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // SUMMARY RESPONSE
-    // =========================================================
-
     public static class ReviewSummaryResponse {
 
         private double averageRating;
@@ -849,10 +736,6 @@ public class ReviewController {
         }
     }
 
-    // =========================================================
-    // CAN REVIEW RESPONSE
-    // =========================================================
-
     public static class CanReviewResponse {
 
         private boolean canReview;
@@ -868,10 +751,6 @@ public class ReviewController {
             return canReview;
         }
     }
-
-    // =========================================================
-    // MESSAGE RESPONSE
-    // =========================================================
 
     public static class MessageResponse {
 

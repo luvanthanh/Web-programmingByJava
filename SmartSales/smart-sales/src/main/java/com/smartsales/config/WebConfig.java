@@ -96,16 +96,6 @@ public class WebConfig implements WebMvcConfigurer {
         };
     }
 
-    // =========================================================
-    // CHO PHÉP TRÌNH DUYỆT TRUY CẬP ẢNH
-    //
-    // URL:
-    // http://localhost:8080/uploads/ten-anh.jpg
-    //
-    // sẽ lấy file từ:
-    // smart-sales/uploads/ten-anh.jpg
-    // =========================================================
-
     @Override
     public void addResourceHandlers(
             ResourceHandlerRegistry registry) {

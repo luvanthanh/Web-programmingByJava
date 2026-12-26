@@ -8,16 +8,13 @@ public class CustomerAdminUpdateRequest {
 
     private String status;
 
-
     public CustomerAdminUpdateRequest() {
     }
-
 
     public String getFullName() {
 
         return fullName;
     }
-
 
     public void setFullName(
             String fullName
@@ -26,12 +23,10 @@ public class CustomerAdminUpdateRequest {
         this.fullName = fullName;
     }
 
-
     public String getPhone() {
 
         return phone;
     }
-
 
     public void setPhone(
             String phone
@@ -40,12 +35,10 @@ public class CustomerAdminUpdateRequest {
         this.phone = phone;
     }
 
-
     public String getStatus() {
 
         return status;
     }
-
 
     public void setStatus(
             String status

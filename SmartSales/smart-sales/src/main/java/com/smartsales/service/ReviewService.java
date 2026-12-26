@@ -37,16 +37,6 @@ public class ReviewService {
         this.orderDetailRepository = orderDetailRepository;
     }
 
-
-    // =========================================================
-    // KIỂM TRA KHÁCH HÀNG CÓ ĐƯỢC ĐÁNH GIÁ SẢN PHẨM HAY KHÔNG
-    //
-    // Điều kiện:
-    // 1. Customer tồn tại
-    // 2. Product tồn tại
-    // 3. Customer đã mua Product
-    // 4. Đơn hàng chứa Product phải COMPLETED
-    // =========================================================
     @Transactional(readOnly = true)
     public boolean canReview(
             Long customerId,
@@ -77,10 +67,6 @@ public class ReviewService {
         );
     }
 
-
-    // =========================================================
-    // PHÂN BỐ SỐ SAO
-    // =========================================================
     @Transactional(readOnly = true)
     public Map<Integer, Long> getRatingDistribution(
             Long productId
@@ -100,7 +86,6 @@ public class ReviewService {
         Map<Integer, Long> distribution =
                 new LinkedHashMap<>();
 
-        // Luôn trả đủ 5 mức sao
         for (int rating = 5; rating >= 1; rating--) {
             distribution.put(rating, 0L);
         }
@@ -119,27 +104,6 @@ public class ReviewService {
         return distribution;
     }
 
-
-    // =========================================================
-    // TẠO ĐÁNH GIÁ MỚI
-    //
-    // REVIEW MỚI BẮT BUỘC GẮN VỚI ORDER DETAIL
-    //
-    // Ví dụ:
-    //
-    // Order #31
-    //   -> OrderDetail #18
-    //   -> Product #1
-    //   -> Review
-    //
-    // Order #32
-    //   -> OrderDetail #19
-    //   -> Product #1
-    //   -> Review khác
-    //
-    // Hai review có thể cùng customer + product
-    // nhưng khác orderDetail.
-    // =========================================================
     public Review createReview(
             Long customerId,
             Long productId,
@@ -160,10 +124,6 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // LẤY ORDER DETAIL
-        // -----------------------------------------------------
         OrderDetail orderDetail =
                 orderDetailRepository
                         .findById(orderDetailId)
@@ -173,10 +133,6 @@ public class ReviewService {
                                 )
                         );
 
-
-        // -----------------------------------------------------
-        // ĐẢM BẢO ORDER DETAIL ĐÚNG SẢN PHẨM
-        // -----------------------------------------------------
         if (orderDetail.getProduct() == null
                 || orderDetail.getProduct().getId() == null
                 || !orderDetail.getProduct()
@@ -188,10 +144,6 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // ĐẢM BẢO ORDER DETAIL THUỘC VỀ CUSTOMER
-        // -----------------------------------------------------
         if (orderDetail.getOrder() == null
                 || orderDetail.getOrder().getCustomer() == null
                 || orderDetail.getOrder()
@@ -207,10 +159,6 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // ĐƠN HÀNG PHẢI COMPLETED
-        // -----------------------------------------------------
         if (orderDetail.getOrder().getStatus()
                 != com.smartsales.entity.Order.Status.COMPLETED) {
 
@@ -219,10 +167,6 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // MỖI ORDER DETAIL CHỈ ĐƯỢC 1 REVIEW
-        // -----------------------------------------------------
         if (reviewRepository
                 .findByOrderDetailId(orderDetailId)
                 .isPresent()) {
@@ -233,12 +177,7 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // KIỂM TRA SỐ SAO
-        // -----------------------------------------------------
         validateRating(rating);
-
 
         Customer customer =
                 customerRepository
@@ -249,7 +188,6 @@ public class ReviewService {
                                 )
                         );
 
-
         Product product =
                 productRepository
                         .findById(productId)
@@ -259,17 +197,11 @@ public class ReviewService {
                                 )
                         );
 
-
-        // -----------------------------------------------------
-        // TẠO REVIEW
-        // -----------------------------------------------------
         Review review = new Review();
 
         review.setCustomer(customer);
         review.setProduct(product);
 
-        // QUAN TRỌNG:
-        // Review phải lưu orderDetail
         review.setOrderDetail(orderDetail);
 
         review.setRating(rating);
@@ -287,10 +219,6 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-
-    // =========================================================
-    // CHỈNH SỬA ĐÁNH GIÁ THEO ORDER DETAIL
-    // =========================================================
     public Review updateReview(
             Long customerId,
             Long productId,
@@ -311,7 +239,6 @@ public class ReviewService {
             );
         }
 
-
         Review review =
                 reviewRepository
                         .findByOrderDetailId(orderDetailId)
@@ -322,10 +249,6 @@ public class ReviewService {
                                 )
                         );
 
-
-        // -----------------------------------------------------
-        // ĐẢM BẢO REVIEW THUỘC VỀ CUSTOMER HIỆN TẠI
-        // -----------------------------------------------------
         if (review.getCustomer() == null
                 || review.getCustomer().getId() == null
                 || !review.getCustomer()
@@ -337,10 +260,6 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // ĐẢM BẢO REVIEW ĐÚNG PRODUCT
-        // -----------------------------------------------------
         if (review.getProduct() == null
                 || review.getProduct().getId() == null
                 || !review.getProduct()
@@ -352,12 +271,7 @@ public class ReviewService {
             );
         }
 
-
-        // -----------------------------------------------------
-        // KIỂM TRA SỐ SAO
-        // -----------------------------------------------------
         validateRating(rating);
-
 
         review.setRating(rating);
 
@@ -372,15 +286,6 @@ public class ReviewService {
         return reviewRepository.save(review);
     }
 
-
-    // =========================================================
-    // LẤY REVIEW CỦA KHÁCH ĐỐI VỚI 1 SẢN PHẨM
-    //
-    // GIỮ LẠI METHOD CŨ ĐỂ KHÔNG LÀM HỎNG CODE HIỆN TẠI.
-    //
-    // Method này vẫn phục vụ các chức năng cũ.
-    // Review mới được quản lý chính xác theo orderDetail.
-    // =========================================================
     @Transactional(readOnly = true)
     public Review getMyReview(
             Long customerId,
@@ -399,23 +304,6 @@ public class ReviewService {
                 .orElse(null);
     }
 
-
-    // =========================================================
-    // LẤY REVIEW THEO ORDER DETAIL
-    //
-    // METHOD CHÍNH
-    //
-    // Chỉ cần:
-    // customerId + orderDetailId
-    //
-    // orderDetailId xác định:
-    // - Đơn hàng
-    // - Sản phẩm
-    // - Review
-    //
-    // Đây là method được sử dụng để tải lại review
-    // sau khi F5 / reload trang.
-    // =========================================================
     @Transactional(readOnly = true)
     public Review getMyReviewByOrderDetail(
             Long customerId,
@@ -428,10 +316,6 @@ public class ReviewService {
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // TÌM REVIEW THEO ORDER DETAIL
-        // -----------------------------------------------------
         Review review =
                 reviewRepository
                         .findByOrderDetailId(orderDetailId)
@@ -441,10 +325,6 @@ public class ReviewService {
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // REVIEW PHẢI THUỘC VỀ CUSTOMER HIỆN TẠI
-        // -----------------------------------------------------
         if (review.getCustomer() == null
                 || review.getCustomer().getId() == null
                 || !review.getCustomer()
@@ -454,30 +334,18 @@ public class ReviewService {
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // REVIEW PHẢI CÓ PRODUCT
-        // -----------------------------------------------------
         if (review.getProduct() == null
                 || review.getProduct().getId() == null) {
 
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // REVIEW PHẢI CÓ ORDER DETAIL
-        // -----------------------------------------------------
         if (review.getOrderDetail() == null
                 || review.getOrderDetail().getId() == null) {
 
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // ĐẢM BẢO REVIEW ĐÚNG ORDER DETAIL
-        // -----------------------------------------------------
         if (!review.getOrderDetail()
                 .getId()
                 .equals(orderDetailId)) {
@@ -488,25 +356,6 @@ public class ReviewService {
         return review;
     }
 
-
-    // =========================================================
-    // LẤY REVIEW THEO ORDER DETAIL
-    //
-    // METHOD TƯƠNG THÍCH VỚI CONTROLLER HIỆN TẠI
-    //
-    // Controller có thể gọi:
-    //
-    // getMyReviewByOrderDetail(
-    //     customerId,
-    //     null,
-    //     orderDetailId
-    // )
-    //
-    // productId có thể NULL.
-    //
-    // KHÔNG được bắt buộc productId khác null ở đây.
-    // orderDetailId mới là thông tin chính xác để xác định review.
-    // =========================================================
     @Transactional(readOnly = true)
     public Review getMyReviewByOrderDetail(
             Long customerId,
@@ -514,9 +363,6 @@ public class ReviewService {
             Long orderDetailId
     ) {
 
-        // -----------------------------------------------------
-        // LẤY REVIEW THEO CUSTOMER + ORDER DETAIL
-        // -----------------------------------------------------
         Review review =
                 getMyReviewByOrderDetail(
                         customerId,
@@ -527,14 +373,6 @@ public class ReviewService {
             return null;
         }
 
-
-        // -----------------------------------------------------
-        // NẾU CONTROLLER CÓ TRUYỀN PRODUCT ID
-        // THÌ KIỂM TRA THÊM.
-        //
-        // Nếu productId == null:
-        // KHÔNG kiểm tra productId.
-        // -----------------------------------------------------
         if (productId != null) {
 
             if (review.getProduct() == null
@@ -550,10 +388,6 @@ public class ReviewService {
         return review;
     }
 
-
-    // =========================================================
-    // LẤY TOÀN BỘ ĐÁNH GIÁ CỦA SẢN PHẨM
-    // =========================================================
     @Transactional(readOnly = true)
     public List<Review> getProductReviews(
             Long productId
@@ -573,10 +407,6 @@ public class ReviewService {
                 );
     }
 
-
-    // =========================================================
-    // LẤY SỐ LƯỢT ĐÁNH GIÁ
-    // =========================================================
     @Transactional(readOnly = true)
     public long getReviewCount(
             Long productId
@@ -591,10 +421,6 @@ public class ReviewService {
         );
     }
 
-
-    // =========================================================
-    // LẤY ĐIỂM TRUNG BÌNH
-    // =========================================================
     @Transactional(readOnly = true)
     public double getAverageRating(
             Long productId
@@ -618,10 +444,6 @@ public class ReviewService {
         ) / 100.0;
     }
 
-
-    // =========================================================
-    // LẤY REVIEW THEO ID
-    // =========================================================
     @Transactional(readOnly = true)
     public Review getReviewById(
             Long reviewId
@@ -636,10 +458,6 @@ public class ReviewService {
                 .orElse(null);
     }
 
-
-    // =========================================================
-    // KIỂM TRA CUSTOMER + PRODUCT
-    // =========================================================
     private void validateCustomerAndProduct(
             Long customerId,
             Long productId
@@ -659,7 +477,6 @@ public class ReviewService {
             );
         }
 
-
         if (!customerRepository.existsById(
                 customerId
         )) {
@@ -668,7 +485,6 @@ public class ReviewService {
                     "Không tìm thấy khách hàng."
             );
         }
-
 
         if (!productRepository.existsById(
                 productId
@@ -680,10 +496,6 @@ public class ReviewService {
         }
     }
 
-
-    // =========================================================
-    // KIỂM TRA SỐ SAO
-    // =========================================================
     private void validateRating(
             Integer rating
     ) {
@@ -703,10 +515,6 @@ public class ReviewService {
         }
     }
 
-
-    // =========================================================
-    // XỬ LÝ COMMENT
-    // =========================================================
     private String normalizeComment(
             String comment
     ) {

@@ -34,27 +34,9 @@ public class OrderService {
     private final OrderDetailRepository orderDetailRepository;
     private final ProductRepository productRepository;
     private final CustomerRepository customerRepository;
-
-    // =====================================================
-    // PROMOTION SERVICE
-    // =====================================================
-    // Dùng để kiểm tra và tính tiền khuyến mại
-    // =====================================================
-
     private final PromotionService promotionService;
 
-    // =====================================================
-    // PROMOTION USAGE REPOSITORY
-    // =====================================================
-    // Dùng để lưu lịch sử khách hàng đã sử dụng
-    // mã khuyến mại nào
-    // =====================================================
-
     private final PromotionUsageRepository promotionUsageRepository;
-
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
 
     public OrderService(
             OrderRepository orderRepository,
@@ -69,27 +51,16 @@ public class OrderService {
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
 
-        // Promotion Service
         this.promotionService = promotionService;
 
-        // Promotion Usage Repository
         this.promotionUsageRepository =
                 promotionUsageRepository;
     }
-
-
-    // =====================================================
-    // CREATE ORDER
-    // =====================================================
 
     @Transactional
     public Order createOrder(
             CreateOrderRequest request,
             Authentication authentication) {
-
-        // =====================================================
-        // KIỂM TRA REQUEST
-        // =====================================================
 
         if (request == null ||
                 request.getItems() == null ||
@@ -100,28 +71,13 @@ public class OrderService {
             );
         }
 
-
-        // =====================================================
-        // LẤY USER ĐANG ĐĂNG NHẬP
-        // =====================================================
-
         User currentUser =
                 getCurrentUser(authentication);
 
         String role =
                 currentUser.getRole().getName();
 
-
-        // =====================================================
-        // XÁC ĐỊNH CUSTOMER
-        // =====================================================
-
         Customer customer;
-
-
-        // =====================================================
-        // CUSTOMER
-        // =====================================================
 
         if ("CUSTOMER".equals(role)) {
 
@@ -134,11 +90,6 @@ public class OrderService {
                                     )
                             );
         }
-
-
-        // =====================================================
-        // ADMIN / EMPLOYEE
-        // =====================================================
 
         else if ("ADMIN".equals(role) ||
                 "EMPLOYEE".equals(role)) {
@@ -155,19 +106,9 @@ public class OrderService {
             );
         }
 
-
-        // =====================================================
-        // TẠO ORDER
-        // =====================================================
-
         Order order = new Order();
 
         order.setCustomer(customer);
-
-
-        // =====================================================
-        // SHIPPING INFORMATION
-        // =====================================================
 
         order.setShippingName(
                 request.getShippingName()
@@ -185,11 +126,6 @@ public class OrderService {
                 request.getShippingNote()
         );
 
-
-        // =====================================================
-        // TRẠNG THÁI ĐƠN HÀNG
-        // =====================================================
-
         order.setStatus(
                 Order.Status.PENDING
         );
@@ -198,19 +134,9 @@ public class OrderService {
                 LocalDateTime.now()
         );
 
-
-        // =====================================================
-        // KHỞI TẠO TIỀN
-        // =====================================================
-
         order.setTotalAmount(
                 BigDecimal.ZERO
         );
-
-
-        // =====================================================
-        // KHỞI TẠO KHUYẾN MẠI
-        // =====================================================
 
         order.setDiscountAmount(
                 BigDecimal.ZERO
@@ -220,54 +146,18 @@ public class OrderService {
                 null
         );
 
-
-        // =====================================================
-        // LƯU ORDER TRƯỚC
-        // =====================================================
-
         order = orderRepository.save(order);
-
-
-        // =====================================================
-        // TÍNH TIỀN + TẠO ORDER DETAIL
-        // =====================================================
 
         BigDecimal totalAmount =
                 BigDecimal.ZERO;
 
-
-        // =====================================================
-        // TỔNG TIỀN SẢN PHẨM ĐƯỢC ÁP DỤNG KHUYẾN MẠI
-        // =====================================================
-        //
-        // Ví dụ:
-        //
-        // iPhone       20tr  -> được giảm
-        // Laptop       30tr  -> được giảm
-        // Tai nghe      5tr  -> không được giảm
-        //
-        // eligiblePromotionAmount = 50tr
-        //
-        // =====================================================
-
         BigDecimal eligiblePromotionAmount =
                 BigDecimal.ZERO;
-
-
-        // =====================================================
-        // TÌM PROMOTION TRƯỚC KHI DUYỆT SẢN PHẨM
-        // =====================================================
-        //
-        // Việc này giúp chúng ta biết promotion nào đang
-        // được áp dụng để kiểm tra từng sản phẩm.
-        //
-        // =====================================================
 
         Promotion promotionCandidate = null;
 
         String promotionCode =
                 request.getPromotionCode();
-
 
         if (promotionCode != null
                 && !promotionCode.trim().isEmpty()) {
@@ -277,10 +167,6 @@ public class OrderService {
                             promotionCode
                     );
 
-            // -------------------------------------------------
-            // KHÔNG TÌM THẤY MÃ
-            // -------------------------------------------------
-
             if (promotionCandidate == null) {
 
                 throw new RuntimeException(
@@ -289,18 +175,8 @@ public class OrderService {
             }
         }
 
-
-        // =====================================================
-        // DUYỆT TỪNG SẢN PHẨM TRONG ĐƠN
-        // =====================================================
-
         for (CreateOrderRequest.OrderItemRequest item :
                 request.getItems()) {
-
-
-            // -------------------------------------------------
-            // VALIDATE PRODUCT ID
-            // -------------------------------------------------
 
             if (item.getProductId() == null) {
 
@@ -309,11 +185,6 @@ public class OrderService {
                 );
             }
 
-
-            // -------------------------------------------------
-            // VALIDATE QUANTITY
-            // -------------------------------------------------
-
             if (item.getQuantity() == null ||
                     item.getQuantity() <= 0) {
 
@@ -321,11 +192,6 @@ public class OrderService {
                         "Số lượng sản phẩm phải lớn hơn 0"
                 );
             }
-
-
-            // -------------------------------------------------
-            // TÌM PRODUCT
-            // -------------------------------------------------
 
             Product product =
                     productRepository
@@ -337,11 +203,6 @@ public class OrderService {
                                     )
                             );
 
-
-            // -------------------------------------------------
-            // KIỂM TRA PRODUCT ACTIVE
-            // -------------------------------------------------
-
             if (product.getStatus() !=
                     Product.Status.ACTIVE) {
 
@@ -351,11 +212,6 @@ public class OrderService {
                                 " hiện không kinh doanh"
                 );
             }
-
-
-            // -------------------------------------------------
-            // KIỂM TRA TỒN KHO
-            // -------------------------------------------------
 
             if (product.getQuantity() <
                     item.getQuantity()) {
@@ -367,18 +223,8 @@ public class OrderService {
                 );
             }
 
-
-            // -------------------------------------------------
-            // LẤY GIÁ TỪ DATABASE
-            // -------------------------------------------------
-
             BigDecimal unitPrice =
                     product.getPrice();
-
-
-            // -------------------------------------------------
-            // TÍNH SUBTOTAL
-            // -------------------------------------------------
 
             BigDecimal subtotal =
                     unitPrice.multiply(
@@ -386,11 +232,6 @@ public class OrderService {
                                     item.getQuantity()
                             )
                     );
-
-
-            // -------------------------------------------------
-            // TẠO ORDER DETAIL
-            // -------------------------------------------------
 
             OrderDetail detail =
                     new OrderDetail();
@@ -411,15 +252,9 @@ public class OrderService {
                     subtotal
             );
 
-
             orderDetailRepository.save(
                     detail
             );
-
-
-            // -------------------------------------------------
-            // TRỪ TỒN KHO
-            // -------------------------------------------------
 
             product.setQuantity(
                     product.getQuantity()
@@ -430,49 +265,18 @@ public class OrderService {
                     product
             );
 
-
-            // -------------------------------------------------
-            // CỘNG TỔNG TIỀN ĐƠN HÀNG
-            // -------------------------------------------------
-
             totalAmount =
                     totalAmount.add(subtotal);
-
-
-            // =================================================
-            // KIỂM TRA SẢN PHẨM CÓ ĐƯỢC GIẢM KHÔNG
-            // =================================================
-            //
-            // ALL:
-            //      Tất cả sản phẩm
-            //
-            // CATEGORY:
-            //      Sản phẩm thuộc danh mục được chọn
-            //
-            // PRODUCT:
-            //      Sản phẩm nằm trong danh sách được chọn
-            //
-            // =================================================
 
             if (promotionCandidate != null) {
 
                 Long categoryId = null;
-
-
-                // -------------------------------------------------
-                // LẤY CATEGORY ID CỦA SẢN PHẨM
-                // -------------------------------------------------
 
                 if (product.getCategory() != null) {
 
                     categoryId =
                             product.getCategory().getId();
                 }
-
-
-                // -------------------------------------------------
-                // KIỂM TRA ĐỦ ĐIỀU KIỆN
-                // -------------------------------------------------
 
                 boolean eligible =
                         promotionService
@@ -481,11 +285,6 @@ public class OrderService {
                                         product.getId(),
                                         categoryId
                                 );
-
-
-                // -------------------------------------------------
-                // NẾU ĐƯỢC ÁP DỤNG
-                // -------------------------------------------------
 
                 if (eligible) {
 
@@ -497,45 +296,12 @@ public class OrderService {
             }
         }
 
-
-        // =====================================================
-        // PROMOTION ĐƯỢC ÁP DỤNG
-        // =====================================================
-
         Promotion appliedPromotion = null;
-
-
-        // =====================================================
-        // TÍNH SỐ TIỀN GIẢM
-        // =====================================================
 
         BigDecimal discountAmount =
                 BigDecimal.ZERO;
 
-
-        // =====================================================
-        // NẾU KHÁCH CÓ NHẬP MÃ KHUYẾN MẠI
-        // =====================================================
-
         if (promotionCandidate != null) {
-
-            // -------------------------------------------------
-            // VALIDATE PROMOTION
-            // -------------------------------------------------
-            //
-            // QUAN TRỌNG:
-            //
-            // Dùng eligiblePromotionAmount thay vì
-            // totalAmount.
-            //
-            // Ví dụ:
-            //
-            // Tổng đơn = 55tr
-            // Đủ điều kiện = 50tr
-            //
-            // Promotion sẽ được kiểm tra trên 50tr.
-            //
-            // -------------------------------------------------
 
             appliedPromotion =
                     promotionService.validatePromotion(
@@ -544,40 +310,20 @@ public class OrderService {
                             customer.getId()
                     );
 
-
-            // -------------------------------------------------
-            // TÍNH GIẢM TRÊN PHẦN ĐỦ ĐIỀU KIỆN
-            // -------------------------------------------------
-
             discountAmount =
                     promotionService.calculateDiscount(
                             appliedPromotion,
                             eligiblePromotionAmount
                     );
 
-
-            // -------------------------------------------------
-            // LƯU MÃ KHUYẾN MẠI VÀO ORDER
-            // -------------------------------------------------
-
             order.setPromotionCode(
                     appliedPromotion.getCode()
             );
         }
 
-
-        // =====================================================
-        // LƯU SỐ TIỀN GIẢM
-        // =====================================================
-
         order.setDiscountAmount(
                 discountAmount
         );
-
-
-        // =====================================================
-        // TÍNH TỔNG TIỀN CUỐI CÙNG
-        // =====================================================
 
         BigDecimal finalAmount =
                 promotionService.calculateFinalAmount(
@@ -585,86 +331,41 @@ public class OrderService {
                         discountAmount
                 );
 
-
-        // =====================================================
-        // CẬP NHẬT TOTAL AMOUNT
-        // =====================================================
-
         order.setTotalAmount(
                 finalAmount
         );
 
-
-        // =====================================================
-        // LƯU ORDER
-        // =====================================================
-
         Order savedOrder =
                 orderRepository.save(order);
 
-
-        // =====================================================
-        // GHI NHẬN SỬ DỤNG KHUYẾN MẠI
-        // =====================================================
-        // Chỉ thực hiện khi khách thực sự sử dụng mã
-        // và đơn hàng được tạo thành công.
-        // =====================================================
-
         if (appliedPromotion != null) {
-
-            // -------------------------------------------------
-            // TẠO LỊCH SỬ SỬ DỤNG KHUYẾN MẠI
-            // -------------------------------------------------
 
             PromotionUsage usage =
                     new PromotionUsage();
 
-            // Mã khuyến mại
             usage.setPromotion(
                     appliedPromotion
             );
 
-            // Khách hàng sử dụng
             usage.setCustomer(
                     customer
             );
 
-            // Đơn hàng sử dụng
             usage.setOrder(
                     savedOrder
             );
 
-
-            // -------------------------------------------------
-            // LƯU LỊCH SỬ
-            // -------------------------------------------------
-
             promotionUsageRepository.save(
                     usage
             );
-
-
-            // -------------------------------------------------
-            // TĂNG SỐ LƯỢT ĐÃ SỬ DỤNG
-            // -------------------------------------------------
 
             appliedPromotion.setUsedCount(
                     appliedPromotion.getUsedCount() + 1
             );
         }
 
-
-        // =====================================================
-        // TRẢ VỀ ORDER
-        // =====================================================
-
         return savedOrder;
     }
-
-
-    // =====================================================
-    // GET ALL ORDERS
-    // =====================================================
 
     public List<Order> getAllOrders(
             Authentication authentication) {
@@ -675,21 +376,11 @@ public class OrderService {
         String role =
                 currentUser.getRole().getName();
 
-
-        // =================================================
-        // ADMIN / EMPLOYEE
-        // =================================================
-
         if ("ADMIN".equals(role) ||
                 "EMPLOYEE".equals(role)) {
 
             return orderRepository.findAll();
         }
-
-
-        // =================================================
-        // CUSTOMER
-        // =================================================
 
         if ("CUSTOMER".equals(role)) {
 
@@ -708,16 +399,10 @@ public class OrderService {
                     );
         }
 
-
         throw new RuntimeException(
                 "Role không được phép xem đơn hàng"
         );
     }
-
-
-    // =====================================================
-    // GET ORDER BY ID
-    // =====================================================
 
     public Order getOrderById(
             Long id,
@@ -732,28 +417,17 @@ public class OrderService {
                                 )
                         );
 
-
         User currentUser =
                 getCurrentUser(authentication);
 
         String role =
                 currentUser.getRole().getName();
 
-
-        // =================================================
-        // ADMIN / EMPLOYEE
-        // =================================================
-
         if ("ADMIN".equals(role) ||
                 "EMPLOYEE".equals(role)) {
 
             return order;
         }
-
-
-        // =================================================
-        // CUSTOMER
-        // =================================================
 
         if ("CUSTOMER".equals(role)) {
 
@@ -778,16 +452,10 @@ public class OrderService {
             return order;
         }
 
-
         throw new RuntimeException(
                 "Bạn không có quyền xem đơn hàng"
         );
     }
-
-
-    // =====================================================
-    // UPDATE ORDER
-    // =====================================================
 
     public Order updateOrder(
             Long id,
@@ -802,8 +470,6 @@ public class OrderService {
                                 )
                         );
 
-
-        // Chỉ cập nhật Customer
         if (order.getCustomer() != null &&
                 order.getCustomer().getId() != null) {
 
@@ -822,16 +488,10 @@ public class OrderService {
             existingOrder.setCustomer(customer);
         }
 
-
         return orderRepository.save(
                 existingOrder
         );
     }
-
-
-    // =====================================================
-    // DELETE ORDER
-    // =====================================================
 
     public void deleteOrder(Long id) {
 
@@ -845,11 +505,6 @@ public class OrderService {
 
         orderRepository.deleteById(id);
     }
-
-
-    // =====================================================
-    // UPDATE STATUS
-    // =====================================================
 
     @Transactional
     public Order updateOrderStatus(
@@ -865,14 +520,8 @@ public class OrderService {
                                 )
                         );
 
-
         Order.Status currentStatus =
                 order.getStatus();
-
-
-        // =================================================
-        // CHECK STATUS
-        // =================================================
 
         if (newStatus == null) {
 
@@ -880,9 +529,6 @@ public class OrderService {
                     "Trạng thái mới không được để trống"
             );
         }
-
-
-        // Không cho chuyển sang trạng thái hiện tại
 
         if (currentStatus == newStatus) {
 
@@ -892,11 +538,6 @@ public class OrderService {
             );
         }
 
-
-        // =================================================
-        // COMPLETED
-        // =================================================
-
         if (currentStatus ==
                 Order.Status.COMPLETED) {
 
@@ -905,11 +546,6 @@ public class OrderService {
             );
         }
 
-
-        // =================================================
-        // CANCELLED
-        // =================================================
-
         if (currentStatus ==
                 Order.Status.CANCELLED) {
 
@@ -917,11 +553,6 @@ public class OrderService {
                     "Đơn hàng đã hủy, không thể thay đổi trạng thái"
             );
         }
-
-
-        // =================================================
-        // PENDING
-        // =================================================
 
         if (currentStatus ==
                 Order.Status.PENDING) {
@@ -937,11 +568,6 @@ public class OrderService {
             }
         }
 
-
-        // =================================================
-        // CONFIRMED
-        // =================================================
-
         if (currentStatus ==
                 Order.Status.CONFIRMED) {
 
@@ -956,11 +582,6 @@ public class OrderService {
             }
         }
 
-
-        // =================================================
-        // PROCESSING
-        // =================================================
-
         if (currentStatus ==
                 Order.Status.PROCESSING) {
 
@@ -973,11 +594,6 @@ public class OrderService {
             }
         }
 
-
-        // =================================================
-        // CANCEL ORDER
-        // =================================================
-
         if (newStatus ==
                 Order.Status.CANCELLED) {
 
@@ -986,30 +602,19 @@ public class OrderService {
             );
         }
 
-
         order.setStatus(
                 newStatus
         );
-
 
         return orderRepository.save(
                 order
         );
     }
 
-
-    // =====================================================
-    // CUSTOMER CANCEL ORDER
-    // =====================================================
-
     @Transactional
     public Order cancelOrder(
             Long orderId,
             Authentication authentication) {
-
-        // =====================================================
-        // LẤY USER ĐANG ĐĂNG NHẬP
-        // =====================================================
 
         User currentUser =
                 getCurrentUser(authentication);
@@ -1017,22 +622,12 @@ public class OrderService {
         String role =
                 currentUser.getRole().getName();
 
-
-        // =====================================================
-        // CHỈ CUSTOMER ĐƯỢC HỦY ĐƠN
-        // =====================================================
-
         if (!"CUSTOMER".equals(role)) {
 
             throw new RuntimeException(
                     "Bạn không có quyền hủy đơn hàng"
             );
         }
-
-
-        // =====================================================
-        // TÌM ĐƠN HÀNG
-        // =====================================================
 
         Order order =
                 orderRepository.findById(orderId)
@@ -1043,11 +638,6 @@ public class OrderService {
                                 )
                         );
 
-
-        // =====================================================
-        // TÌM CUSTOMER HIỆN TẠI
-        // =====================================================
-
         Customer customer =
                 customerRepository
                         .findByUserId(currentUser.getId())
@@ -1056,11 +646,6 @@ public class OrderService {
                                         "Không tìm thấy thông tin Customer"
                                 )
                         );
-
-
-        // =====================================================
-        // KIỂM TRA ĐƠN CÓ THUỘC CUSTOMER NÀY KHÔNG
-        // =====================================================
 
         if (!order.getCustomer()
                 .getId()
@@ -1071,11 +656,6 @@ public class OrderService {
             );
         }
 
-
-        // =====================================================
-        // CHỈ ĐƯỢC HỦY KHI ĐANG PENDING
-        // =====================================================
-
         if (order.getStatus() != Order.Status.PENDING) {
 
             throw new RuntimeException(
@@ -1083,38 +663,18 @@ public class OrderService {
             );
         }
 
-
-        // =====================================================
-        // HOÀN LẠI SỐ LƯỢNG VÀO KHO
-        // =====================================================
-
         restoreProductsToStock(
                 order.getId()
         );
-
-
-        // =====================================================
-        // CẬP NHẬT TRẠNG THÁI
-        // =====================================================
 
         order.setStatus(
                 Order.Status.CANCELLED
         );
 
-
-        // =====================================================
-        // LƯU ORDER
-        // =====================================================
-
         return orderRepository.save(
                 order
         );
     }
-
-
-    // =====================================================
-    // RESTORE PRODUCT STOCK
-    // =====================================================
 
     private void restoreProductsToStock(
             Long orderId) {
@@ -1123,30 +683,22 @@ public class OrderService {
                 orderDetailRepository
                         .findByOrderId(orderId);
 
-
         for (OrderDetail detail :
                 orderDetails) {
 
             Product product =
                     detail.getProduct();
 
-
             product.setQuantity(
                     product.getQuantity()
                             + detail.getQuantity()
             );
-
 
             productRepository.save(
                     product
             );
         }
     }
-
-
-    // =====================================================
-    // GET CURRENT USER
-    // =====================================================
 
     private User getCurrentUser(
             Authentication authentication) {
@@ -1159,10 +711,8 @@ public class OrderService {
             );
         }
 
-
         Object principal =
                 authentication.getPrincipal();
-
 
         if (!(principal instanceof User)) {
 
@@ -1171,14 +721,8 @@ public class OrderService {
             );
         }
 
-
         return (User) principal;
     }
-
-
-    // =====================================================
-    // UPDATE SHIPPING INFORMATION
-    // =====================================================
 
     @Transactional
     public Order updateShippingInformation(
@@ -1192,11 +736,6 @@ public class OrderService {
             );
         }
 
-
-        // =====================================================
-        // LẤY ORDER
-        // =====================================================
-
         Order order =
                 orderRepository.findById(id)
                         .orElseThrow(() ->
@@ -1206,21 +745,11 @@ public class OrderService {
                                 )
                         );
 
-
-        // =====================================================
-        // LẤY USER
-        // =====================================================
-
         User currentUser =
                 getCurrentUser(authentication);
 
         String role =
                 currentUser.getRole().getName();
-
-
-        // =====================================================
-        // CUSTOMER
-        // =====================================================
 
         if ("CUSTOMER".equals(role)) {
 
@@ -1233,7 +762,6 @@ public class OrderService {
                                     )
                             );
 
-
             if (!order.getCustomer()
                     .getId()
                     .equals(customer.getId())) {
@@ -1244,22 +772,12 @@ public class OrderService {
             }
         }
 
-
-        // =====================================================
-        // CHỈ CHO SỬA KHI ĐƠN CHƯA XỬ LÝ
-        // =====================================================
-
         if (order.getStatus() != Order.Status.PENDING) {
 
             throw new RuntimeException(
                     "Chỉ có thể chỉnh sửa thông tin giao hàng khi đơn hàng đang chờ xác nhận"
             );
         }
-
-
-        // =====================================================
-        // VALIDATE
-        // =====================================================
 
         if (request.getShippingName() == null ||
                 request.getShippingName().trim().isEmpty()) {
@@ -1269,7 +787,6 @@ public class OrderService {
             );
         }
 
-
         if (request.getShippingPhone() == null ||
                 request.getShippingPhone().trim().isEmpty()) {
 
@@ -1278,7 +795,6 @@ public class OrderService {
             );
         }
 
-
         if (request.getShippingAddress() == null ||
                 request.getShippingAddress().trim().isEmpty()) {
 
@@ -1286,11 +802,6 @@ public class OrderService {
                     "Địa chỉ giao hàng không được để trống"
             );
         }
-
-
-        // =====================================================
-        // UPDATE
-        // =====================================================
 
         order.setShippingName(
                 request.getShippingName().trim()
@@ -1309,7 +820,6 @@ public class OrderService {
                         ? ""
                         : request.getShippingNote().trim()
         );
-
 
         return orderRepository.save(order);
     }

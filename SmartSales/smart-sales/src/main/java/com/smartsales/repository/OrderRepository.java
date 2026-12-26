@@ -8,11 +8,6 @@ import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-    // =====================================================
-    // LẤY TẤT CẢ ĐƠN HÀNG
-    // Kèm Customer + OrderDetail + Product
-    // =====================================================
-
     @Override
     @EntityGraph(attributePaths = {
             "customer",
@@ -20,12 +15,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             "orderDetails.product"
     })
     List<Order> findAll();
-
-
-    // =====================================================
-    // LẤY ĐƠN HÀNG CỦA CUSTOMER
-    // Kèm Customer + OrderDetail + Product
-    // =====================================================
 
     @EntityGraph(attributePaths = {
             "customer",

@@ -73,8 +73,7 @@ public class AiChatController {
         }
 
         try {
-            // Câu hỏi về khoảng giá / số lượng sản phẩm: backend tự lọc
-            // và đếm chính xác, không để AI tự đếm.
+
             String productContext = buildFilteredContext(question);
 
             if (productContext == null) {
@@ -92,7 +91,7 @@ public class AiChatController {
             );
 
         } catch (Exception e) {
-            // Ghi lỗi ở backend, không trả chi tiết nội bộ cho khách hàng.
+
             System.err.println(
                     "Lỗi AI SmartSales: " + e.getMessage()
             );
@@ -104,17 +103,6 @@ public class AiChatController {
                     ));
         }
     }
-
-    // =========================================================
-    // CHAT AI DẠNG STREAM (chữ hiện dần như ChatGPT)
-    //
-    // POST /api/ai/chat/stream
-    //
-    // Trả về NDJSON, mỗi dòng một JSON:
-    //   {"t":"đoạn chữ"}   -> đoạn chữ AI vừa sinh
-    //   {"done":true}      -> kết thúc
-    //   {"error":"..."}    -> lỗi
-    // =========================================================
 
     @PostMapping("/chat/stream")
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -134,8 +122,6 @@ public class AiChatController {
             return jsonError("Tin nhắn không được vượt quá 2000 ký tự.");
         }
 
-        // Lấy dữ liệu sản phẩm trước khi bắt đầu stream
-        // (vẫn trong request thường, có transaction / security).
         String productContext = buildFilteredContext(question);
 
         if (productContext == null) {
@@ -162,9 +148,6 @@ public class AiChatController {
                         );
                         writer.flush();
 
-                        // Spring bọc outputStream bằng NonFlushingOutputStream
-                        // (bỏ qua flush), nên phải đẩy dữ liệu trực tiếp
-                        // qua response để chữ hiện ngay trên trình duyệt.
                         servletResponse.flushBuffer();
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
@@ -184,7 +167,7 @@ public class AiChatController {
                             "AI hiện chưa thể trả lời. Bạn vui lòng thử lại sau."
                     )) + "\n");
                 } catch (IOException ignored) {
-                    // Khách đã ngắt kết nối.
+
                 }
             }
 
@@ -192,7 +175,7 @@ public class AiChatController {
                 writer.flush();
                 servletResponse.flushBuffer();
             } catch (IOException ignored) {
-                // Khách đã ngắt kết nối.
+
             }
         };
 
@@ -205,7 +188,6 @@ public class AiChatController {
                 .body(body);
     }
 
-    // Lỗi 400 dạng JSON {"message": "..."} cho endpoint stream.
     private ResponseEntity<StreamingResponseBody> jsonError(String message) {
         StreamingResponseBody body = outputStream -> outputStream.write(
                 objectMapper.writeValueAsBytes(Map.of("message", message))
@@ -219,8 +201,6 @@ public class AiChatController {
     private List<Product> findRelevantProducts(String question) {
         Map<Long, Product> found = new LinkedHashMap<>();
 
-        // Tìm theo từng từ có ý nghĩa để không phụ thuộc vào
-        // việc khách nhập nguyên văn tên sản phẩm.
         String[] words = question
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^\\p{L}\\p{N}\\s]", " ")
@@ -264,8 +244,6 @@ public class AiChatController {
             }
         }
 
-        // Nếu chưa tìm được sản phẩm liên quan, cung cấp danh sách
-        // sản phẩm đang bán để AI vẫn có thể giới thiệu sản phẩm.
         if (found.isEmpty()) {
             List<Product> latest =
                     productRepository
@@ -281,14 +259,6 @@ public class AiChatController {
 
         return new ArrayList<>(found.values());
     }
-
-    // =========================================================
-    // LỌC SẢN PHẨM THEO GIÁ / DANH MỤC VÀ ĐẾM CHÍNH XÁC
-    //
-    // Hiểu các cách nói: "trên 15tr", "dưới 10 triệu",
-    // "từ 5 đến 10tr", "15 củ trở lên", "không quá 20.000.000"...
-    // Trả về null nếu câu hỏi không phải dạng lọc / đếm.
-    // =========================================================
 
     private static final Pattern PRICE_PATTERN = Pattern.compile(
             "(\\d+(?:[.,]\\d+)*+)\\s*(trieu|tr|cu|m|nghin|ngan|k|dong|vnd|d)?(?![a-z0-9])"
@@ -318,7 +288,6 @@ public class AiChatController {
                 Category.Status.ACTIVE
         );
 
-        // Danh mục được nhắc tới trong câu hỏi (nếu có)
         Set<String> categories = new LinkedHashSet<>();
         for (Product product : all) {
             Category category = product.getCategory();
@@ -398,12 +367,8 @@ public class AiChatController {
         return context.toString();
     }
 
-    /**
-     * Trả về [min, max, inclusive] hoặc null nếu không có điều kiện giá.
-     * inclusive != null nghĩa là lấy cả giá trị biên ("từ ... đến ...").
-     */
     private BigDecimal[] parsePriceRange(String input) {
-        // "5-10tr" / "5 den 10 trieu" -> "5tr - 10tr" / "5trieu den 10trieu"
+
         String text = input.replaceAll(
                 "(\\d+)\\s*(-|~|den|toi)\\s*(\\d+(?:[.,]\\d+)?)\\s*(trieu|tr|cu|m|nghin|ngan|k)(?![a-z])",
                 "$1$4 $2 $3$4"
@@ -432,14 +397,12 @@ public class AiChatController {
             return null;
         }
 
-        // Khoảng giá: "từ 5 đến 10tr", "5 - 10 triệu", "khoảng 5 tới 10tr"
         if (prices.size() >= 2) {
             String between = text.substring(ends.get(0), starts.get(1));
             if (between.matches("\\s*(den|toi|-|~|va)\\s*")) {
                 BigDecimal a = prices.get(0);
                 BigDecimal b = prices.get(1);
 
-                // "5 - 10tr": số đầu thiếu đơn vị thì lấy theo số sau
                 if (a.compareTo(b) > 0) {
                     BigDecimal t = a;
                     a = b;
@@ -474,7 +437,6 @@ public class AiChatController {
             return new BigDecimal[]{price, null, null};
         }
 
-        // Có nhắc giá nhưng không rõ trên / dưới: không lọc
         return null;
     }
 
@@ -484,10 +446,6 @@ public class AiChatController {
         );
     }
 
-    /**
-     * Đổi "15" + "tr" -> 15.000.000. Số không có đơn vị chỉ được tính
-     * là giá khi >= 100.000 hoặc đứng ngay sau từ chỉ giá ("trên 15").
-     */
     private BigDecimal toPrice(String number, String unit, boolean afterPriceWord) {
         try {
             if (unit != null && !unit.matches("d|dong|vnd")) {
@@ -527,7 +485,6 @@ public class AiChatController {
             return false;
         }
 
-        // "Bàn phím và chuột" -> khớp cả "bàn phím" hoặc "chuột"
         for (String part : normalize(categoryName).split("\\s+va\\s+|,")) {
             String keyword = part.trim();
             if (keyword.length() >= 3
@@ -539,7 +496,6 @@ public class AiChatController {
         return false;
     }
 
-    /** Chữ thường, bỏ dấu tiếng Việt, gọn khoảng trắng. */
     private String normalize(String input) {
         String text = Normalizer.normalize(input.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")

@@ -3,36 +3,24 @@ package com.smartsales.service;
 import com.smartsales.dto.LoginRequest;
 import com.smartsales.dto.LoginResponse;
 import com.smartsales.dto.RegisterRequest;
-
 import com.smartsales.entity.Customer;
 import com.smartsales.entity.Role;
 import com.smartsales.entity.User;
-
 import com.smartsales.repository.CustomerRepository;
 import com.smartsales.repository.RoleRepository;
 import com.smartsales.repository.UserRepository;
-
 import com.smartsales.security.JwtService;
-
 import jakarta.transaction.Transactional;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import com.smartsales.dto.ForgotPasswordRequest;
 import com.smartsales.dto.VerifyOtpRequest;
 import com.smartsales.dto.ResetPasswordRequest;
-
 import com.smartsales.entity.PasswordResetToken;
-
 import com.smartsales.repository.PasswordResetTokenRepository;
-
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-
 import java.security.SecureRandom;
-
-
 import java.time.LocalDateTime;
 
 @Service
@@ -53,7 +41,6 @@ public class AuthService {
     private final JavaMailSender mailSender;
 
     private final SecureRandom secureRandom = new SecureRandom();
-
 
     public AuthService(
             UserRepository userRepository,
@@ -80,10 +67,6 @@ public class AuthService {
         this.mailSender = mailSender;
     }
 
-// =====================================================
-// FORGOT PASSWORD - SEND OTP
-// =====================================================
-
     public void sendForgotPasswordOtp(
             ForgotPasswordRequest request) {
 
@@ -96,16 +79,10 @@ public class AuthService {
             );
         }
 
-
         String email =
                 request.getEmail()
                         .trim()
                         .toLowerCase();
-
-
-        // -------------------------------------------------
-        // KIỂM TRA EMAIL
-        // -------------------------------------------------
 
         User user =
                 userRepository
@@ -116,11 +93,6 @@ public class AuthService {
                                 )
                         );
 
-
-        // -------------------------------------------------
-        // KIỂM TRA TÀI KHOẢN
-        // -------------------------------------------------
-
         if (user.getStatus() != User.Status.ACTIVE) {
 
             throw new RuntimeException(
@@ -128,22 +100,11 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // TẠO OTP 6 SỐ
-        // -------------------------------------------------
-
         String otp =
                 String.format(
                         "%06d",
                         secureRandom.nextInt(1000000)
                 );
-
-
-        // -------------------------------------------------
-        // TẠO TOKEN
-        // OTP CÓ HIỆU LỰC 10 PHÚT
-        // -------------------------------------------------
 
         PasswordResetToken token =
                 new PasswordResetToken();
@@ -159,13 +120,7 @@ public class AuthService {
 
         token.setVerified(false);
 
-
         passwordResetTokenRepository.save(token);
-
-
-        // -------------------------------------------------
-        // GỬI EMAIL
-        // -------------------------------------------------
 
         SimpleMailMessage message =
                 new SimpleMailMessage();
@@ -193,14 +148,8 @@ public class AuthService {
                         "SmartSales"
         );
 
-
         mailSender.send(message);
     }
-
-
-    // =====================================================
-// VERIFY OTP
-// =====================================================
 
     public void verifyForgotPasswordOtp(
             VerifyOtpRequest request) {
@@ -214,7 +163,6 @@ public class AuthService {
             );
         }
 
-
         String email =
                 request.getEmail()
                         .trim()
@@ -224,7 +172,6 @@ public class AuthService {
                 request.getOtp()
                         .trim();
 
-
         PasswordResetToken token =
                 passwordResetTokenRepository
                         .findTopByEmailOrderByIdDesc(email)
@@ -233,11 +180,6 @@ public class AuthService {
                                         "Mã OTP không tồn tại hoặc đã hết hạn."
                                 )
                         );
-
-
-        // -------------------------------------------------
-        // KIỂM TRA THỜI GIAN
-        // -------------------------------------------------
 
         if (
                 token.getExpiresAt()
@@ -251,11 +193,6 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // KIỂM TRA OTP
-        // -------------------------------------------------
-
         if (!token.getOtp().equals(otp)) {
 
             throw new RuntimeException(
@@ -263,19 +200,10 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // XÁC NHẬN
-        // -------------------------------------------------
-
         token.setVerified(true);
 
         passwordResetTokenRepository.save(token);
     }
-
-    // =====================================================
-// RESET PASSWORD
-// =====================================================
 
     @Transactional
     public void resetPassword(
@@ -288,7 +216,6 @@ public class AuthService {
             );
         }
 
-
         String email =
                 request.getEmail() == null
                         ? ""
@@ -296,24 +223,16 @@ public class AuthService {
                         .trim()
                         .toLowerCase();
 
-
         String otp =
                 request.getOtp() == null
                         ? ""
                         : request.getOtp().trim();
 
-
         String newPassword =
                 request.getNewPassword();
 
-
         String confirmPassword =
                 request.getConfirmPassword();
-
-
-        // -------------------------------------------------
-        // KIỂM TRA
-        // -------------------------------------------------
 
         if (
                 email.isEmpty() ||
@@ -327,11 +246,6 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // KIỂM TRA MẬT KHẨU
-        // -------------------------------------------------
-
         if (newPassword.length() < 6) {
 
             throw new RuntimeException(
@@ -339,18 +253,12 @@ public class AuthService {
             );
         }
 
-
         if (!newPassword.equals(confirmPassword)) {
 
             throw new RuntimeException(
                     "Mật khẩu nhập lại không khớp."
             );
         }
-
-
-        // -------------------------------------------------
-        // TÌM OTP
-        // -------------------------------------------------
 
         PasswordResetToken token =
                 passwordResetTokenRepository
@@ -361,22 +269,12 @@ public class AuthService {
                                 )
                         );
 
-
-        // -------------------------------------------------
-        // KIỂM TRA OTP
-        // -------------------------------------------------
-
         if (!token.getOtp().equals(otp)) {
 
             throw new RuntimeException(
                     "Mã OTP không chính xác."
             );
         }
-
-
-        // -------------------------------------------------
-        // KIỂM TRA HẠN
-        // -------------------------------------------------
 
         if (
                 token.getExpiresAt()
@@ -390,22 +288,12 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // PHẢI ĐƯỢC VERIFY
-        // -------------------------------------------------
-
         if (!token.isVerified()) {
 
             throw new RuntimeException(
                     "Vui lòng xác thực mã OTP trước."
             );
         }
-
-
-        // -------------------------------------------------
-        // TÌM USER
-        // -------------------------------------------------
 
         User user =
                 userRepository
@@ -416,61 +304,20 @@ public class AuthService {
                                 )
                         );
 
-
-        // -------------------------------------------------
-        // ĐỔI MẬT KHẨU
-        // -------------------------------------------------
-
         user.setPassword(
                 passwordEncoder.encode(
                         newPassword
                 )
         );
 
-
         userRepository.save(user);
-
-
-        // -------------------------------------------------
-        // XÓA OTP ĐÃ SỬ DỤNG
-        // -------------------------------------------------
 
         passwordResetTokenRepository.delete(token);
     }
-    // =====================================================
-    // LOGIN
-    // =====================================================
-
-    // =========================================================
-// LOGIN
-// =========================================================
-//
-// Quy tắc:
-//
-// 1. Không tìm thấy email
-//    -> Email hoặc mật khẩu không đúng
-//
-// 2. Tài khoản LOCKED
-//    -> Không cho đăng nhập
-//    -> Trả thông báo tài khoản bị khóa
-//
-// 3. Tài khoản INACTIVE
-//    -> Vẫn cho đăng nhập
-//    -> Sau khi đăng nhập thành công:
-//       INACTIVE -> ACTIVE
-//
-// 4. Đăng nhập thành công:
-//    -> cập nhật lastLoginAt
-//
-// =========================================================
 
     @Transactional
     public LoginResponse login(
             LoginRequest request) {
-
-        // =====================================================
-        // 1. TÌM USER THEO EMAIL
-        // =====================================================
 
         User user =
                 userRepository
@@ -483,15 +330,6 @@ public class AuthService {
                                 )
                         );
 
-
-        // =====================================================
-        // 2. KIỂM TRA TÀI KHOẢN BỊ KHÓA
-        //
-        // LOCKED là do ADMIN chủ động khóa.
-        //
-        // Tài khoản LOCKED tuyệt đối không được đăng nhập.
-        // =====================================================
-
         if (user.getStatus() == User.Status.LOCKED) {
 
             throw new RuntimeException(
@@ -499,11 +337,6 @@ public class AuthService {
                             "Vui lòng liên hệ quản trị viên."
             );
         }
-
-
-        // =====================================================
-        // 3. KIỂM TRA MẬT KHẨU
-        // =====================================================
 
         if (
                 !passwordEncoder.matches(
@@ -517,37 +350,9 @@ public class AuthService {
             );
         }
 
-
-        // =====================================================
-        // 4. ĐĂNG NHẬP THÀNH CÔNG
-        //
-        // Lưu thời gian đăng nhập mới nhất.
-        //
-        // Ví dụ:
-        //
-        // 14/09/2026 20:00
-        //
-        // Nếu lần sau đăng nhập:
-        //
-        // 15/09/2026 20:00
-        //
-        // lastLoginAt sẽ được cập nhật lại.
-        // =====================================================
-
         user.setLastLoginAt(
                 LocalDateTime.now()
         );
-
-
-        // =====================================================
-        // 5. NẾU TÀI KHOẢN ĐANG INACTIVE
-        //
-        // Có nghĩa là tài khoản trước đó đã hơn 7 ngày
-        // không đăng nhập.
-        //
-        // Nhưng bây giờ khách hàng đã đăng nhập thành công,
-        // vì vậy chuyển lại ACTIVE.
-        // =====================================================
 
         if (user.getStatus() == User.Status.INACTIVE) {
 
@@ -556,25 +361,10 @@ public class AuthService {
             );
         }
 
-
-        // =====================================================
-        // 6. LƯU USER
-        // =====================================================
-
         userRepository.save(user);
-
-
-        // =====================================================
-        // 7. TẠO JWT
-        // =====================================================
 
         String token =
                 jwtService.generateToken(user);
-
-
-        // =====================================================
-        // 8. TRẢ LOGIN RESPONSE
-        // =====================================================
 
         return new LoginResponse(
 
@@ -594,19 +384,9 @@ public class AuthService {
         );
     }
 
-
-    // =====================================================
-    // REGISTER
-    // =====================================================
-
     @Transactional
     public LoginResponse register(
             RegisterRequest request) {
-
-
-        // -------------------------------------------------
-        // CHECK DATA
-        // -------------------------------------------------
 
         if (request == null) {
 
@@ -615,12 +395,10 @@ public class AuthService {
             );
         }
 
-
         String fullName =
                 request.getFullName() == null
                         ? ""
                         : request.getFullName().trim();
-
 
         String email =
                 request.getEmail() == null
@@ -629,24 +407,16 @@ public class AuthService {
                         .trim()
                         .toLowerCase();
 
-
         String phone =
                 request.getPhone() == null
                         ? ""
                         : request.getPhone().trim();
 
-
         String password =
                 request.getPassword();
 
-
         String confirmPassword =
                 request.getConfirmPassword();
-
-
-        // -------------------------------------------------
-        // REQUIRED
-        // -------------------------------------------------
 
         if (
                 fullName.isEmpty() ||
@@ -663,11 +433,6 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // EMAIL
-        // -------------------------------------------------
-
         if (
                 !email.matches(
                         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
@@ -678,11 +443,6 @@ public class AuthService {
                     "Email không hợp lệ."
             );
         }
-
-
-        // -------------------------------------------------
-        // PHONE
-        // -------------------------------------------------
 
         if (
                 !phone.matches(
@@ -695,22 +455,12 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // PASSWORD
-        // -------------------------------------------------
-
         if (password.length() < 6) {
 
             throw new RuntimeException(
                     "Mật khẩu phải có ít nhất 6 ký tự."
             );
         }
-
-
-        // -------------------------------------------------
-        // CONFIRM PASSWORD
-        // -------------------------------------------------
 
         if (
                 !password.equals(
@@ -723,11 +473,6 @@ public class AuthService {
             );
         }
 
-
-        // -------------------------------------------------
-        // EMAIL EXISTS
-        // -------------------------------------------------
-
         if (
                 userRepository
                         .findByEmail(email)
@@ -738,11 +483,6 @@ public class AuthService {
                     "Email này đã được sử dụng."
             );
         }
-
-
-        // -------------------------------------------------
-        // ROLE CUSTOMER
-        // -------------------------------------------------
 
         Role customerRole =
                 roleRepository
@@ -760,11 +500,6 @@ public class AuthService {
                                         "Chưa có role CUSTOMER trong database."
                                 )
                         );
-
-
-        // =================================================
-        // TẠO USER
-        // =================================================
 
         User user = new User();
 
@@ -788,14 +523,8 @@ public class AuthService {
                 LocalDateTime.now()
         );
 
-
         user =
                 userRepository.save(user);
-
-
-        // =================================================
-        // TẠO CUSTOMER
-        // =================================================
 
         Customer customer =
                 new Customer();
@@ -810,21 +539,10 @@ public class AuthService {
                 LocalDateTime.now()
         );
 
-
         customerRepository.save(customer);
-
-
-        // =================================================
-        // JWT
-        // =================================================
 
         String token =
                 jwtService.generateToken(user);
-
-
-        // =================================================
-        // RETURN
-        // =================================================
 
         return new LoginResponse(
 

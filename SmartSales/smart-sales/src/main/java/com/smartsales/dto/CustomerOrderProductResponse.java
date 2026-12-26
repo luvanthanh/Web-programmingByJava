@@ -19,23 +19,11 @@ public class CustomerOrderProductResponse {
 
     private String comment;
 
-    /**
-     * Danh sách ảnh / video trong đánh giá.
-     *
-     * IMAGE -> ảnh
-     * VIDEO -> video
-     */
     private List<CustomerReviewMediaResponse> reviewMedia =
             new ArrayList<>();
 
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
     public CustomerOrderProductResponse() {
     }
-
 
     public CustomerOrderProductResponse(
             Long orderDetailId,
@@ -61,11 +49,6 @@ public class CustomerOrderProductResponse {
         }
     }
 
-
-    // =========================================================
-    // GETTER / SETTER
-    // =========================================================
-
     public Long getOrderDetailId() {
         return orderDetailId;
     }
@@ -73,7 +56,6 @@ public class CustomerOrderProductResponse {
     public void setOrderDetailId(Long orderDetailId) {
         this.orderDetailId = orderDetailId;
     }
-
 
     public Long getProductId() {
         return productId;
@@ -83,7 +65,6 @@ public class CustomerOrderProductResponse {
         this.productId = productId;
     }
 
-
     public String getProductName() {
         return productName;
     }
@@ -91,7 +72,6 @@ public class CustomerOrderProductResponse {
     public void setProductName(String productName) {
         this.productName = productName;
     }
-
 
     public Integer getQuantity() {
         return quantity;
@@ -101,7 +81,6 @@ public class CustomerOrderProductResponse {
         this.quantity = quantity;
     }
 
-
     public Boolean getReviewed() {
         return reviewed;
     }
@@ -109,7 +88,6 @@ public class CustomerOrderProductResponse {
     public void setReviewed(Boolean reviewed) {
         this.reviewed = reviewed;
     }
-
 
     public Integer getRating() {
         return rating;
@@ -119,7 +97,6 @@ public class CustomerOrderProductResponse {
         this.rating = rating;
     }
 
-
     public String getComment() {
         return comment;
     }
@@ -127,7 +104,6 @@ public class CustomerOrderProductResponse {
     public void setComment(String comment) {
         this.comment = comment;
     }
-
 
     public List<CustomerReviewMediaResponse> getReviewMedia() {
         return reviewMedia;

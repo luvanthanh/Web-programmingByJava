@@ -7,25 +7,20 @@ import com.smartsales.dto.CustomerOrderSummaryResponse;
 import com.smartsales.dto.CustomerOrderProductResponse;
 import com.smartsales.dto.CustomerProfileResponse;
 import com.smartsales.dto.CustomerReviewMediaResponse;
-
 import com.smartsales.entity.Customer;
 import com.smartsales.entity.User;
 import com.smartsales.entity.Review;
 import com.smartsales.entity.ReviewMedia;
-
 import com.smartsales.repository.CustomerRepository;
 import com.smartsales.repository.OrderRepository;
 import com.smartsales.repository.UserRepository;
 import com.smartsales.repository.ReviewRepository;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-
 
 @Service
 public class CustomerService {
@@ -39,7 +34,6 @@ public class CustomerService {
     private final OrderRepository orderRepository;
 
     private final ReviewRepository reviewRepository;
-
 
     public CustomerService(
             CustomerRepository customerRepository,
@@ -65,11 +59,6 @@ public class CustomerService {
                 reviewRepository;
     }
 
-
-    // =========================================================
-    // LẤY TẤT CẢ CUSTOMER
-    // =========================================================
-
     public List<CustomerAdminResponse> getAllCustomers() {
 
         return customerRepository.findAll()
@@ -77,12 +66,6 @@ public class CustomerService {
                 .map(this::convertToAdminResponse)
                 .toList();
     }
-
-
-    // =========================================================
-    // LẤY CUSTOMER THEO ID
-    // Bao gồm lịch sử mua hàng
-    // =========================================================
 
     @Transactional(readOnly = true)
     public CustomerAdminResponse getCustomerById(
@@ -99,25 +82,13 @@ public class CustomerService {
                                 )
                         );
 
-
         CustomerAdminResponse response =
                 convertToAdminResponse(
                         customer
                 );
 
-
-        // =====================================================
-        // LẤY CÁC ĐÁNH GIÁ CỦA CUSTOMER
-        //
-        // Dùng orderDetailId để ghép review với đúng
-        // sản phẩm trong đúng đơn hàng.
-        //
-        // Không dùng productId.
-        // =====================================================
-
         Map<Long, Review> reviewByOrderDetailId =
                 new HashMap<>();
-
 
         reviewRepository
                 .findByCustomerId(id)
@@ -135,11 +106,6 @@ public class CustomerService {
                     }
                 });
 
-
-        // =====================================================
-        // LẤY LỊCH SỬ ĐƠN HÀNG
-        // =====================================================
-
         List<CustomerOrderSummaryResponse> orders =
                 orderRepository
                         .findByCustomerId(id)
@@ -147,11 +113,6 @@ public class CustomerService {
                         .map(order -> {
 
                             int productQuantity = 0;
-
-
-                            // =================================================
-                            // TÍNH TỔNG SỐ LƯỢNG SẢN PHẨM
-                            // =================================================
 
                             if (
                                     order.getOrderDetails() != null
@@ -168,14 +129,8 @@ public class CustomerService {
                                                 .sum();
                             }
 
-
-                            // =================================================
-                            // DANH SÁCH SẢN PHẨM TRONG ĐƠN HÀNG
-                            // =================================================
-
                             List<CustomerOrderProductResponse> products =
                                     new java.util.ArrayList<>();
-
 
                             if (
                                     order.getOrderDetails() != null
@@ -186,44 +141,23 @@ public class CustomerService {
                                         order.getOrderDetails()
                                 ) {
 
-                                    // -----------------------------------------
-                                    // Nếu order detail không có product
-                                    // thì bỏ qua
-                                    // -----------------------------------------
-
                                     if (
                                             detail.getProduct() == null
                                     ) {
                                         continue;
                                     }
 
-
                                     Long productId =
                                             detail.getProduct().getId();
-
 
                                     String productName =
                                             detail.getProduct().getName();
 
-
                                     Integer quantity =
                                             detail.getQuantity();
 
-
-                                    // =================================================
-                                    // ORDER DETAIL ID
-                                    //
-                                    // Đây là khóa xác định sản phẩm trong
-                                    // một đơn hàng cụ thể.
-                                    // =================================================
-
                                     Long orderDetailId =
                                             detail.getId();
-
-
-                                    // =================================================
-                                    // THÔNG TIN REVIEW
-                                    // =================================================
 
                                     boolean reviewed = false;
 
@@ -234,33 +168,15 @@ public class CustomerService {
                                     List<CustomerReviewMediaResponse> reviewMedia =
                                             new java.util.ArrayList<>();
 
-
-                                    // =================================================
-                                    // CHỈ HIỂN THỊ REVIEW KHI:
-                                    //
-                                    // Đơn hàng đã COMPLETED
-                                    // =================================================
-
                                     if (
                                             order.getStatus()
                                                     == com.smartsales.entity.Order.Status.COMPLETED
                                     ) {
 
-                                        // -----------------------------------------
-                                        // TÌM REVIEW THEO ORDER DETAIL
-                                        //
-                                        // KHÔNG tìm theo productId nữa.
-                                        // -----------------------------------------
-
                                         Review review =
                                                 reviewByOrderDetailId.get(
                                                         orderDetailId
                                                 );
-
-
-                                        // =================================================
-                                        // NẾU CÓ REVIEW
-                                        // =================================================
 
                                         if (
                                                 review != null
@@ -273,17 +189,6 @@ public class CustomerService {
 
                                             comment =
                                                     review.getComment();
-
-
-                                            // =================================================
-                                            // LẤY ẢNH / VIDEO CỦA REVIEW
-                                            //
-                                            // QUAN TRỌNG:
-                                            // Phần này phải nằm bên trong
-                                            // if (review != null)
-                                            // vì biến review chỉ tồn tại
-                                            // trong phạm vi này.
-                                            // =================================================
 
                                             if (
                                                     review.getMedia() != null
@@ -299,7 +204,6 @@ public class CustomerService {
                                                     ) {
                                                         continue;
                                                     }
-
 
                                                     reviewMedia.add(
                                                             new CustomerReviewMediaResponse(
@@ -327,11 +231,6 @@ public class CustomerService {
                                         }
                                     }
 
-
-                                    // =================================================
-                                    // THÊM SẢN PHẨM VÀO DANH SÁCH
-                                    // =================================================
-
                                     products.add(
                                             new CustomerOrderProductResponse(
 
@@ -356,11 +255,6 @@ public class CustomerService {
                                 }
                             }
 
-
-                            // =================================================
-                            // TẠO ORDER RESPONSE
-                            // =================================================
-
                             return new CustomerOrderSummaryResponse(
 
                                     order.getId(),
@@ -382,23 +276,12 @@ public class CustomerService {
                         })
                         .toList();
 
-
-        // =====================================================
-        // GÁN LỊCH SỬ ĐƠN HÀNG VÀO CUSTOMER RESPONSE
-        // =====================================================
-
         response.setOrders(
                 orders
         );
 
-
         return response;
     }
-
-
-    // =========================================================
-    // LẤY PROFILE CUSTOMER ĐANG ĐĂNG NHẬP
-    // =========================================================
 
     public CustomerProfileResponse getMyProfile(
             Long userId
@@ -409,12 +292,10 @@ public class CustomerService {
                         userId
                 );
 
-
         Customer customer =
                 customerRepository
                         .findByUserId(userId)
                         .orElse(null);
-
 
         Long customerId = null;
 
@@ -422,25 +303,21 @@ public class CustomerService {
 
         String address = "";
 
-
         if (customer != null) {
 
             customerId =
                     customer.getId();
-
 
             phone =
                     customer.getPhone() != null
                             ? customer.getPhone()
                             : "";
 
-
             address =
                     customer.getAddress() != null
                             ? customer.getAddress()
                             : "";
         }
-
 
         return new CustomerProfileResponse(
 
@@ -470,11 +347,6 @@ public class CustomerService {
         );
     }
 
-
-    // =========================================================
-    // CẬP NHẬT PROFILE CUSTOMER
-    // =========================================================
-
     public CustomerProfileResponse updateMyProfile(
             Long userId,
             CustomerProfileResponse request
@@ -484,11 +356,6 @@ public class CustomerService {
                 getUserById(
                         userId
                 );
-
-
-        // =====================================================
-        // VALIDATE FULL NAME
-        // =====================================================
 
         if (
                 request.getFullName() == null ||
@@ -502,35 +369,19 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // UPDATE USER
-        // =====================================================
-
         user.setFullName(
                 request.getFullName()
                         .trim()
         );
 
-
         userRepository.save(
                 user
         );
-
-
-        // =====================================================
-        // TÌM CUSTOMER
-        // =====================================================
 
         Customer customer =
                 customerRepository
                         .findByUserId(userId)
                         .orElse(null);
-
-
-        // =====================================================
-        // NẾU CHƯA CÓ CUSTOMER
-        // =====================================================
 
         if (customer == null) {
 
@@ -542,22 +393,12 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // UPDATE PHONE
-        // =====================================================
-
         customer.setPhone(
 
                 request.getPhone() != null
                         ? request.getPhone().trim()
                         : ""
         );
-
-
-        // =====================================================
-        // UPDATE ADDRESS
-        // =====================================================
 
         customer.setAddress(
 
@@ -566,25 +407,14 @@ public class CustomerService {
                         : ""
         );
 
-
         customerRepository.save(
                 customer
         );
-
-
-        // =====================================================
-        // RETURN PROFILE MỚI
-        // =====================================================
 
         return getMyProfile(
                 userId
         );
     }
-
-
-    // =========================================================
-    // ĐỔI MẬT KHẨU
-    // =========================================================
 
     public void changeMyPassword(
             Long userId,
@@ -595,11 +425,6 @@ public class CustomerService {
                 getUserById(
                         userId
                 );
-
-
-        // =====================================================
-        // VALIDATE REQUEST
-        // =====================================================
 
         if (
                 request.getCurrentPassword() == null ||
@@ -613,7 +438,6 @@ public class CustomerService {
             );
         }
 
-
         if (
                 request.getNewPassword() == null ||
                         request.getNewPassword()
@@ -625,7 +449,6 @@ public class CustomerService {
                     "Vui lòng nhập mật khẩu mới."
             );
         }
-
 
         if (
                 request.getConfirmPassword() == null ||
@@ -639,11 +462,6 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // KIỂM TRA MẬT KHẨU MỚI
-        // =====================================================
-
         if (
                 request.getNewPassword()
                         .length() < 6
@@ -653,11 +471,6 @@ public class CustomerService {
                     "Mật khẩu mới phải có ít nhất 6 ký tự."
             );
         }
-
-
-        // =====================================================
-        // KIỂM TRA CONFIRM PASSWORD
-        // =====================================================
 
         if (
                 !request.getNewPassword()
@@ -671,11 +484,6 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // KIỂM TRA MẬT KHẨU HIỆN TẠI
-        // =====================================================
-
         if (
                 !passwordEncoder.matches(
                         request.getCurrentPassword(),
@@ -687,11 +495,6 @@ public class CustomerService {
                     "Mật khẩu hiện tại không đúng."
             );
         }
-
-
-        // =====================================================
-        // KHÔNG CHO ĐẶT LẠI MẬT KHẨU CŨ
-        // =====================================================
 
         if (
                 passwordEncoder.matches(
@@ -705,27 +508,16 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // UPDATE PASSWORD
-        // =====================================================
-
         user.setPassword(
                 passwordEncoder.encode(
                         request.getNewPassword()
                 )
         );
 
-
         userRepository.save(
                 user
         );
     }
-
-
-    // =========================================================
-    // HELPER - LẤY USER
-    // =========================================================
 
     private User getUserById(
             Long userId
@@ -740,11 +532,6 @@ public class CustomerService {
                 );
     }
 
-
-    // =========================================================
-    // ADMIN - TẠO CUSTOMER
-    // =========================================================
-
     public Customer createCustomer(
             Customer customer
     ) {
@@ -754,27 +541,11 @@ public class CustomerService {
         );
     }
 
-
-    // =========================================================
-    // ADMIN - CẬP NHẬT CUSTOMER
-    //
-    // Chỉ cập nhật:
-    // - Họ tên
-    // - Số điện thoại
-    // - Trạng thái
-    //
-    // KHÔNG cập nhật địa chỉ
-    // =========================================================
-
     @Transactional
     public CustomerAdminResponse updateCustomer(
             Long id,
             CustomerAdminUpdateRequest request
     ) {
-
-        // =====================================================
-        // TÌM CUSTOMER
-        // =====================================================
 
         Customer existingCustomer =
                 customerRepository
@@ -786,14 +557,8 @@ public class CustomerService {
                                 )
                         );
 
-
-        // =====================================================
-        // LẤY USER
-        // =====================================================
-
         User user =
                 existingCustomer.getUser();
-
 
         if (user == null) {
 
@@ -801,11 +566,6 @@ public class CustomerService {
                     "Khách hàng chưa được liên kết với tài khoản."
             );
         }
-
-
-        // =====================================================
-        // VALIDATE FULL NAME
-        // =====================================================
 
         if (
                 request.getFullName() == null ||
@@ -819,11 +579,6 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // VALIDATE STATUS
-        // =====================================================
-
         if (
                 request.getStatus() == null ||
                         request.getStatus()
@@ -836,16 +591,10 @@ public class CustomerService {
             );
         }
 
-
         String status =
                 request.getStatus()
                         .trim()
                         .toUpperCase();
-
-
-        // =====================================================
-        // CHỈ CHẤP NHẬN ACTIVE VÀ LOCKED
-        // =====================================================
 
         if (
                 !status.equals("ACTIVE") &&
@@ -858,31 +607,16 @@ public class CustomerService {
             );
         }
 
-
-        // =====================================================
-        // UPDATE FULL NAME
-        // =====================================================
-
         user.setFullName(
                 request.getFullName()
                         .trim()
         );
-
-
-        // =====================================================
-        // UPDATE STATUS
-        // =====================================================
 
         user.setStatus(
                 User.Status.valueOf(
                         status
                 )
         );
-
-
-        // =====================================================
-        // UPDATE PHONE
-        // =====================================================
 
         existingCustomer.setPhone(
 
@@ -891,39 +625,19 @@ public class CustomerService {
                         : ""
         );
 
-
-        // =====================================================
-        // SAVE USER
-        // =====================================================
-
         userRepository.save(
                 user
         );
-
-
-        // =====================================================
-        // SAVE CUSTOMER
-        // =====================================================
 
         Customer savedCustomer =
                 customerRepository.save(
                         existingCustomer
                 );
 
-
-        // =====================================================
-        // TRẢ VỀ RESPONSE MỚI
-        // =====================================================
-
         return convertToAdminResponse(
                 savedCustomer
         );
     }
-
-
-    // =========================================================
-    // ADMIN - XÓA CUSTOMER
-    // =========================================================
 
     public void deleteCustomer(
             Long id
@@ -939,18 +653,10 @@ public class CustomerService {
                                 )
                         );
 
-
         customerRepository.delete(
                 customer
         );
     }
-
-
-    // =========================================================
-    // CONVERT CUSTOMER -> ADMIN RESPONSE
-    //
-    // KHÔNG có address
-    // =========================================================
 
     private CustomerAdminResponse convertToAdminResponse(
             Customer customer
@@ -959,50 +665,40 @@ public class CustomerService {
         User user =
                 customer.getUser();
 
-
         return new CustomerAdminResponse(
 
-                // Customer ID
                 customer.getId(),
 
-                // User ID
                 user != null
                         ? user.getId()
                         : null,
 
-                // Username
                 user != null
                         ? user.getUsername()
                         : "",
 
-                // Email
                 user != null
                         ? user.getEmail()
                         : "",
 
-                // Full name
                 user != null
                         ? user.getFullName()
                         : "",
 
-                // Phone
                 customer.getPhone() != null
                         ? customer.getPhone()
                         : "",
 
-                // Role
                 user != null &&
                         user.getRole() != null
                         ? user.getRole().getName()
                         : "",
 
-                // Status
                 user != null &&
                         user.getStatus() != null
                         ? user.getStatus().name()
                         : "",
 
-                // Created date
                 customer.getCreatedAt()
         );
     }
