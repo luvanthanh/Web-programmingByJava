@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: smart-sales
+
+  datasource:
+    url: "jdbc:mysql://localhost:3306/smart_sales?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true"
+    username: root
+    password: "Hy01062005???"
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "tranquanghuytdvp05@gmail.com"
+    password: "suos rptn eqka hnjr"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 110MB
+
+  mvc:
+    async:
+      request-timeout: 180000
+
+server:
+  port: 8080
+
+jwt:
+  secret: "SmartSalesJwtSecretKeyForAuthentication2026VerySecure"
+
+ollama:
+  base-url: "http://localhost:11434"
+  # qwen2.5:3b chạy trọn trong GPU 4GB (~6 lần nhanh hơn 7b). Muốn chất lượng cao hơn, đổi lại qwen2.5:7b
+  model: qwen2.5:3b
+  # Giữ model trong bộ nhớ để không phải nạp lại mỗi lần hỏi
+  keep-alive: 60m
+  # Giới hạn độ dài câu trả lời (token)
+  max-tokens: 500

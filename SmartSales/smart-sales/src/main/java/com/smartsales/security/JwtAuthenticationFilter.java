@@ -25,11 +25,6 @@ public class JwtAuthenticationFilter
 
     private final UserRepository userRepository;
 
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
     public JwtAuthenticationFilter(
             JwtService jwtService,
             UserRepository userRepository
